@@ -1,3 +1,5 @@
+import { LandingBanner } from '../landing/LandingBanner';
+import { canDisplayBanner, readBanner } from '../landing/banner-config';
 import { LanguagePicker, useLanguage } from '../../i18n/Language';
 import { applyPageSeo } from '../../seo/applyPageSeo';
 import { startPublicVisitTracking } from '../../services/publicVisitTracking';
@@ -57,6 +59,7 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
   useEffect(()=>{void platformDb.getLandingTestimonials().then(setTestimonials).catch(()=>setTestimonials([]));},[]);
   const [landingCms, setLandingCms] = useState<any>(null);
   useEffect(() => { void platformDb.getLandingPageContent().then(setLandingCms).catch(() => setLandingCms(null)); }, []);
+  const overlayBanner=readBanner(landingCms?.banner_overlay);
   const heroImage = landingCms?.hero?.image_url || '/adega-pro-hero.webp';
   const [view, setView] = useState<View>(() => {
     if (initialView === 'RESET_PASSWORD' || isPasswordRecoveryUrl()) return 'RESET_PASSWORD';
@@ -376,6 +379,7 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
 
       {view === 'LANDING' && (
         <main className="relative z-10">
+          {canDisplayBanner(overlayBanner)?<LandingBanner banner={overlayBanner} onAction={action=>action==='demo'?onDemo():navigateView('REGISTER')}/>:(
           <section className="relative border-b border-white/5 bg-black" aria-label="Apresentação ADEGA PRO">
             <div className="relative w-full mx-auto overflow-hidden">
               <picture className="block w-full">
@@ -429,7 +433,7 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
                 Começar agora <ArrowRight size={17}/>
               </button>
             </div>
-          </section>
+          </section>)}
 
           <CampaignLandingCTA onOpen={navigatePromotion}/>
 
