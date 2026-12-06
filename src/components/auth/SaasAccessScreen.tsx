@@ -1,3 +1,4 @@
+import { LanguagePicker, useLanguage } from '../../i18n/Language';
 import { applyPageSeo } from '../../seo/applyPageSeo';
 import { startPublicVisitTracking } from '../../services/publicVisitTracking';
 import { TestimonialsSection, Testimonial } from './TestimonialsSection';
@@ -51,6 +52,7 @@ const emptyRegister: RegisterForm = {
 };
 
 export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAuthenticated, initialView = 'LANDING' }) => {
+  const {language,t}=useLanguage();
   const [testimonials,setTestimonials]=useState<Testimonial[]>([]);
   useEffect(()=>{void platformDb.getLandingTestimonials().then(setTestimonials).catch(()=>setTestimonials([]));},[]);
   const [landingCms, setLandingCms] = useState<any>(null);
@@ -667,53 +669,55 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
       )}
 
       {view === 'LOGIN' && (
-        <main className="relative z-10 max-w-md mx-auto px-5 pt-12 pb-20">
+        <main lang={language} className="relative z-10 max-w-md mx-auto px-5 pt-12 pb-20">
           <div className="p-4 sm:p-7 rounded-3xl bg-neutral-900/90 border border-neutral-800 shadow-2xl">
+            <div className="mb-4 flex justify-end"><LanguagePicker /></div>
             <div className="mb-6 text-center">
               <img src="/adega-pro-brand.svg" alt="ADEGA PRO — Sistema para Adegas" className="h-16 sm:h-20 w-auto max-w-full object-contain mx-auto"/>
-              <h1 className="text-2xl font-black mt-5">Acesse sua empresa</h1>
-              <p className="text-sm text-neutral-400 mt-1">Entre com a conta principal antes de liberar o PIN do operador.</p>
+              <h1 className="text-2xl font-black mt-5">{t('Acesse sua empresa')}</h1>
+              <p className="text-sm text-neutral-400 mt-1">{t('Entre com a conta principal antes de liberar o PIN do operador.')}</p>
               <div className="grid grid-cols-2 gap-2 mt-5 p-1 rounded-xl bg-neutral-950 border border-neutral-800">
-                <button type="button" className="py-2.5 rounded-lg bg-amber-500 text-neutral-950 text-xs font-black">Entrar</button>
-                <button type="button" onClick={()=>navigateView('REGISTER')} className="py-2.5 rounded-lg text-neutral-400 hover:text-white text-xs font-black">Criar cadastro</button>
+                <button type="button" className="py-2.5 rounded-lg bg-amber-500 text-neutral-950 text-xs font-black">{t('Entrar')}</button>
+                <button type="button" onClick={()=>navigateView('REGISTER')} className="py-2.5 rounded-lg text-neutral-400 hover:text-white text-xs font-black">{t('Criar cadastro')}</button>
               </div>
             </div>
             {message && <div className={`mb-4 p-3 rounded-xl text-xs border ${message.type==='error'?'bg-rose-950/40 border-rose-800 text-rose-300':'bg-emerald-950/40 border-emerald-800 text-emerald-300'}`}>{message.text}</div>}
             <form onSubmit={login} className="space-y-4">
-              <label className="block"><span className="text-xs font-bold text-neutral-300">E-mail</span><div className="mt-1.5 flex items-center gap-2 rounded-xl bg-neutral-950 border border-neutral-700 px-3"><Mail size={16} className="text-neutral-500"/><input value={email} onChange={e=>setEmail(e.target.value)} type="email" required autoComplete="email" className="w-full bg-transparent py-3 outline-none text-sm" placeholder="voce@empresa.com.br"/></div></label>
-              <label className="block"><span className="text-xs font-bold text-neutral-300">Senha</span><div className="mt-1.5 flex items-center gap-2 rounded-xl bg-neutral-950 border border-neutral-700 px-3"><LockKeyhole size={16} className="text-neutral-500"/><input value={password} onChange={e=>setPassword(e.target.value)} type={showPassword?'text':'password'} required autoComplete="current-password" className="w-full bg-transparent py-3 outline-none text-sm"/><button type="button" onClick={()=>setShowPassword(v=>!v)} className="text-neutral-500">{showPassword?<EyeOff size={16}/>:<Eye size={16}/>}</button></div></label>
-              <div className="flex items-center justify-between text-xs"><button type="button" onClick={recover} className="text-amber-400 hover:text-amber-300">Esqueci minha senha</button><button type="button" onClick={()=>navigateView('REGISTER')} className="text-neutral-400 hover:text-white">Criar conta</button></div>
-              <button disabled={busy} className="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-neutral-950 font-black text-sm">{busy?'Entrando...':'Entrar com segurança'}</button>
+              <label className="block"><span className="text-xs font-bold text-neutral-300">{t('E-mail')}</span><div className="mt-1.5 flex items-center gap-2 rounded-xl bg-neutral-950 border border-neutral-700 px-3"><Mail size={16} className="text-neutral-500"/><input value={email} onChange={e=>setEmail(e.target.value)} type="email" required autoComplete="email" className="w-full bg-transparent py-3 outline-none text-sm" placeholder="voce@empresa.com.br"/></div></label>
+              <label className="block"><span className="text-xs font-bold text-neutral-300">{t('Senha')}</span><div className="mt-1.5 flex items-center gap-2 rounded-xl bg-neutral-950 border border-neutral-700 px-3"><LockKeyhole size={16} className="text-neutral-500"/><input value={password} onChange={e=>setPassword(e.target.value)} type={showPassword?'text':'password'} required autoComplete="current-password" className="w-full bg-transparent py-3 outline-none text-sm"/><button type="button" onClick={()=>setShowPassword(v=>!v)} className="text-neutral-500" aria-label={t(showPassword?'Ocultar senha':'Mostrar senha')}>{showPassword?<EyeOff size={16}/>:<Eye size={16}/>}</button></div></label>
+              <div className="flex items-center justify-between text-xs"><button type="button" onClick={recover} className="text-amber-400 hover:text-amber-300">{t('Esqueci minha senha')}</button><button type="button" onClick={()=>navigateView('REGISTER')} className="text-neutral-400 hover:text-white">{t('Criar conta')}</button></div>
+              <button disabled={busy} className="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-neutral-950 font-black text-sm">{busy?t('Entrando...'):t('Entrar com segurança')}</button>
             </form>
           </div>
         </main>
       )}
 
       {view === 'RESET_PASSWORD' && (
-        <main className="relative z-10 max-w-md mx-auto px-5 pt-12 pb-20">
+        <main lang={language} className="relative z-10 max-w-md mx-auto px-5 pt-12 pb-20">
           <div className="p-4 sm:p-7 rounded-3xl bg-neutral-900/95 border border-neutral-800 shadow-2xl">
+            <div className="mb-4 flex justify-end"><LanguagePicker /></div>
             <div className="mb-6">
-              <h1 className="text-2xl font-black">Crie uma nova senha</h1>
-              <p className="text-sm text-neutral-400 mt-1">Digite e confirme a nova senha da conta principal.</p>
+              <h1 className="text-2xl font-black">{t('Crie uma nova senha')}</h1>
+              <p className="text-sm text-neutral-400 mt-1">{t('Digite e confirme a nova senha da conta principal.')}</p>
             </div>
             {message && <div className={`mb-4 p-3 rounded-xl text-xs border ${message.type==='error'?'bg-rose-950/40 border-rose-800 text-rose-300':'bg-emerald-950/40 border-emerald-800 text-emerald-300'}`}>{message.text}</div>}
             <form onSubmit={updatePassword} className="space-y-4">
               <label className="block">
-                <span className="text-xs font-bold text-neutral-300">Nova senha</span>
+                <span className="text-xs font-bold text-neutral-300">{t('Nova senha')}</span>
                 <div className="mt-1.5 flex items-center gap-2 rounded-xl bg-neutral-950 border border-neutral-700 px-3">
                   <KeyRound size={16} className="text-neutral-500"/>
                   <input value={newPassword} onChange={event=>setNewPassword(event.target.value)} type={showPassword?'text':'password'} required minLength={8} autoComplete="new-password" className="w-full bg-transparent py-3 outline-none text-sm"/>
-                  <button type="button" onClick={()=>setShowPassword(value=>!value)} className="text-neutral-500" aria-label={showPassword?'Ocultar senha':'Mostrar senha'}>{showPassword?<EyeOff size={16}/>:<Eye size={16}/>}</button>
+                  <button type="button" onClick={()=>setShowPassword(value=>!value)} className="text-neutral-500" aria-label={t(showPassword?'Ocultar senha':'Mostrar senha')}>{showPassword?<EyeOff size={16}/>:<Eye size={16}/>}</button>
                 </div>
               </label>
               <label className="block">
-                <span className="text-xs font-bold text-neutral-300">Confirmar nova senha</span>
+                <span className="text-xs font-bold text-neutral-300">{t('Confirmar nova senha')}</span>
                 <div className="mt-1.5 flex items-center gap-2 rounded-xl bg-neutral-950 border border-neutral-700 px-3">
                   <KeyRound size={16} className="text-neutral-500"/>
                   <input value={confirmNewPassword} onChange={event=>setConfirmNewPassword(event.target.value)} type={showPassword?'text':'password'} required minLength={8} autoComplete="new-password" className="w-full bg-transparent py-3 outline-none text-sm"/>
                 </div>
               </label>
-              <button disabled={busy} className="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-neutral-950 font-black text-sm">{busy?'Atualizando...':'Salvar nova senha'}</button>
+              <button disabled={busy} className="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-neutral-950 font-black text-sm">{busy?t('Atualizando...'):t('Salvar nova senha')}</button>
             </form>
           </div>
         </main>

@@ -1,3 +1,4 @@
+import { LanguagePicker, useLanguage } from '../../i18n/Language';
 import React,{useEffect,useState} from 'react';
 import { db } from '../../services/db';
 import { productionDb } from '../../services/productionDb';
@@ -26,6 +27,7 @@ interface HeaderProps{
 export const Header:React.FC<HeaderProps>=({
   currentTab,onNavigate,currentUser,currentSession,onLock,onMenuToggle,appMode='DEMO'
 })=>{
+  const {t}=useLanguage();
   const[unreadNotifications,setUnreadNotifications]=useState(0);
   const[notificationsOpen,setNotificationsOpen]=useState(false);
   const[notificationItems,setNotificationItems]=useState<any[]>([]);
@@ -95,7 +97,7 @@ export const Header:React.FC<HeaderProps>=({
     return <div className="sticky top-0 z-40">
       {billingAlert&&<div className="min-h-9 px-3 sm:px-5 flex items-center gap-2 bg-amber-950/95 border-b border-amber-700 text-amber-100 text-[10px] sm:text-xs font-bold"><Bell size={13}/><span>{billingText}</span>{subscription?.payment_url&&<a href={subscription.payment_url} target="_blank" rel="noreferrer" className="ml-auto underline font-black">PAGAR AGORA</a>}</div>}
       <header className="min-h-16 px-3 sm:px-5 bg-[#070b0f] border-b border-neutral-800 flex items-center gap-3 shadow-[0_8px_30px_rgba(0,0,0,.28)]">
-      <button onClick={onMenuToggle} aria-label="Abrir funcionalidades" className="w-10 h-10 rounded-xl text-neutral-200 grid place-items-center hover:bg-neutral-900 shrink-0"><Menu size={22}/></button>
+      <button onClick={onMenuToggle} aria-label={t("Abrir funcionalidades")} className="w-10 h-10 rounded-xl text-neutral-200 grid place-items-center hover:bg-neutral-900 shrink-0"><Menu size={22}/></button>
       <button onClick={()=>onNavigate('dashboard')} className="shrink-0"><BrandLogo size="sm" variant="full"/></button>
 
       <div className="hidden md:flex items-center gap-2 ml-4">
@@ -105,9 +107,10 @@ export const Header:React.FC<HeaderProps>=({
       </div>
 
       <div className="ml-auto flex items-center gap-2 sm:gap-3">
+        <LanguagePicker />
         <DesktopWindowsMenu currentUser={currentUser} compact/>
         <div className="relative">
-        <button onClick={()=>setNotificationsOpen(v=>!v)} aria-expanded={notificationsOpen} aria-label="Abrir notificações" title={(unreadNotifications+hrPending)>0?(unreadNotifications+hrPending)+' notificação(ões)':'Sem notificações'} className="relative w-10 h-10 rounded-xl text-neutral-300 grid place-items-center hover:bg-neutral-900">
+        <button onClick={()=>setNotificationsOpen(v=>!v)} aria-expanded={notificationsOpen} aria-label={t("Abrir notificações")} title={(unreadNotifications+hrPending)>0?(unreadNotifications+hrPending)+' notificação(ões)':t('Sem notificações')} className="relative w-10 h-10 rounded-xl text-neutral-300 grid place-items-center hover:bg-neutral-900">
           <Bell size={18}/>
           {(unreadNotifications+hrPending)>0&&<span className="absolute top-0.5 right-0.5 min-w-4 h-4 px-1 rounded-full bg-red-500 text-white text-[8px] font-black grid place-items-center">{(unreadNotifications+hrPending)>9?'9+':unreadNotifications+hrPending}</span>}
         </button>
