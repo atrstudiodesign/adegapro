@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/Language';
 import React from 'react';
 import {
   LayoutDashboard,
@@ -53,6 +54,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const isPlatformAdmin = (currentUser.role as string) === 'SUPER_ADMIN';
   const isTenantAdmin = currentUser.role === 'ADMINISTRADOR';
   const isAdmin = isPlatformAdmin || isTenantAdmin;
+  const {language,t}=useLanguage();
   const isCaixa = currentUser.role === 'CAIXA';
 
   // Front-of-store cashier specific menu groups (as requested: PDV, cadastro de produtos, vendas do dia, total de saídas mini dash)
@@ -139,7 +141,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <>
       {mobileOpen && (
         <button
-          aria-label="Fechar menu"
+          aria-label={t("Fechar menu")}
           onClick={onClose}
           className="fixed inset-0 z-40 bg-black/70 backdrop-blur-[1px]"
         />
@@ -170,7 +172,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {activeGroups.map((group, gIdx) => (
           <div key={gIdx} className="space-y-1">
             <div className="px-3 text-[10px] font-bold text-neutral-500 tracking-wider">
-              {group.group}
+              <span lang={language}>{t(group.group)}</span>
             </div>
             {group.items.map(item => {
               if ('roles' in item && Array.isArray((item as any).roles) && !(item as any).roles.includes(currentUser.role)) return null;
@@ -192,7 +194,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 >
                   <div className="flex items-center gap-2.5">
                     <Icon size={16} className={isActive ? 'text-neutral-950' : ('highlight' in item && item.highlight) ? 'text-amber-400' : 'text-neutral-400'} />
-                    <span>{item.label}</span>
+                    <span lang={language}>{t(item.label)}</span>
                   </div>
                 </button>
               );
