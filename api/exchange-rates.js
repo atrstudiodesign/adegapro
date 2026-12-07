@@ -1,27 +1,7 @@
-const pairs = [
-  ['USD', 'BRL'], ['EUR', 'BRL'], ['EUR', 'USD'], ['GBP', 'BRL'], ['JPY', 'BRL'],
-  ['CHF', 'BRL'], ['CAD', 'BRL'], ['AUD', 'BRL'], ['CNY', 'BRL'],
-];
-const marketUrl = 'https://economia.awesomeapi.com.br/json/last/' + pairs.map(p => p.join('-')).join(',');
+import { marketUrl, number, pairs, positive, readMarketQuotes, sourceUrl } from '../src/services/publicFxQuotes.js';
+export { readMarketQuotes };
 const dailyUrl = 'https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD,BRL,GBP,JPY,CHF,CAD,AUD,CNY';
-const sourceUrl = 'https://docs.awesomeapi.com.br/api-de-moedas';
 const dailySourceUrl = 'https://frankfurter.dev/v1/';
-const number = (x) => (typeof x === 'number' || (typeof x === 'string' && x.trim())) ? Number(x) : NaN;
-const positive = (x) => Number.isFinite(x) && x > 0;
-
-export function readMarketQuotes(data, now = Date.now()) {
-  return pairs.flatMap(([base, target]) => {
-    const row = data?.[base + target];
-    const rate = number(row?.ask);
-    const variation = number(row?.pctChange);
-    const timestamp = number(row?.timestamp) * 1000;
-    if (row?.code !== base || row?.codein !== target || !positive(rate)
-      || !positive(timestamp) || timestamp > now + 2 * 60_000) return [];
-    return [{ base, target, rate, variation: Number.isFinite(variation) ? variation : null,
-      quotedAt: new Date(timestamp).toISOString() }];
-  });
-}
-
 export function readDailyQuotes(data, now = Date.now()) {
   const stamp = typeof data?.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.date)
     ? Date.parse(data.date + 'T00:00:00Z') : NaN;

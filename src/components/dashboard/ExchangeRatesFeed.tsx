@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, Globe2, RefreshCw } from 'lucide-react';
 import { useLanguage } from '../../i18n/Language';
 import { isDesktopRuntime } from '../../services/desktopWindows';
+import { marketUrl, readMarketQuotes, sourceUrl } from '../../services/publicFxQuotes.js';
 
 const updateMs = 60_000;
 const oldQuoteMs = 15 * 60_000;
@@ -35,8 +36,22 @@ export function ExchangeRatesFeed() {
         const path = isDesktopRuntime() ? 'https://adegapro.vercel.app/api/exchange-rates' : '/api/exchange-rates';
         const res = await fetch(path, { signal: ctrl.signal, credentials: 'omit', headers: { Accept: 'application/json' } });
         if (!res.ok) throw new Error('unavailable');
-        const next: Snapshot = await res.json();
+        let next: Snapshot = await res.json();
         if (!Array.isArray(next.quotes) || !next.quotes.length) throw new Error('empty');
+        // Some hosting locations cannot reach the public upstream. Its documented
+        // keyless endpoint also accepts ordinary browser requests without credentials.
+        // Keep the identified daily fallback when the public quote cannot be read.
+        if (next.mode === 'daily') {
+          try {
+            const direct = await fetch(marketUrl, { credentials: 'omit', referrerPolicy: 'no-referrer',
+              signal: AbortSignal.any([ctrl.signal, AbortSignal.timeout(2500)]) });
+            if (direct.ok) {
+              const quotes = readMarketQuotes(await direct.json());
+              if (quotes.length >= next.quotes.length) next = { mode: 'market', source: 'AwesomeAPI',
+                sourceUrl, fetchedAt: new Date().toISOString(), referenceDate: null, quotes };
+            }
+          } catch { /* retain the dated daily reference */ }
+        }
         if (active && request === ctrl) { setData(next); setFailed(false); }
       } catch {
         if (active && request === ctrl) setFailed(true);
