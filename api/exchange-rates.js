@@ -16,8 +16,8 @@ export function readDailyQuotes(data, now = Date.now()) {
   });
 }
 
-async function readJson(url, headers = {}) {
-  const res = await fetch(url, { headers: { Accept: 'application/json', ...headers }, signal: AbortSignal.timeout(3500) });
+async function readJson(url, headers = {}, timeoutMs = 6500) {
+  const res = await fetch(url, { headers: { Accept: 'application/json', ...headers }, signal: AbortSignal.timeout(timeoutMs) });
   if (!res.ok) throw new Error('provider_unavailable');
   return res.json();
 }
@@ -41,7 +41,7 @@ export default async function handler(req, res) {
       fetchedAt: new Date().toISOString(), referenceDate: null, quotes });
   } catch {
     try {
-      const data = await readJson(dailyUrl);
+      const data = await readJson(dailyUrl, {}, 2500);
       const quotes = readDailyQuotes(data);
       if (!quotes.some(q => q.base === 'USD' && q.target === 'BRL') || !quotes.some(q => q.base === 'EUR' && q.target === 'BRL')) {
         throw new Error('missing_reference_quotes');

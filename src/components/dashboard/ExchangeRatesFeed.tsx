@@ -31,7 +31,7 @@ export function ExchangeRatesFeed() {
       request?.abort();
       const ctrl = request = new AbortController();
       setBusy(true);
-      const timer = window.setTimeout(() => ctrl.abort(), 9500);
+      const timer = window.setTimeout(() => ctrl.abort(), 16_000);
       try {
         const path = isDesktopRuntime() ? 'https://adegapro.vercel.app/api/exchange-rates' : '/api/exchange-rates';
         const res = await fetch(path, { signal: ctrl.signal, credentials: 'omit', headers: { Accept: 'application/json' } });
@@ -42,9 +42,10 @@ export function ExchangeRatesFeed() {
         // keyless endpoint also accepts ordinary browser requests without credentials.
         // Keep the identified daily fallback when the public quote cannot be read.
         if (next.mode === 'daily') {
+          if (active && request === ctrl) { setData(next); setFailed(false); }
           try {
             const direct = await fetch(marketUrl, { credentials: 'omit', referrerPolicy: 'no-referrer',
-              signal: AbortSignal.any([ctrl.signal, AbortSignal.timeout(2500)]) });
+              signal: AbortSignal.any([ctrl.signal, AbortSignal.timeout(6500)]) });
             if (direct.ok) {
               const quotes = readMarketQuotes(await direct.json());
               if (quotes.length >= next.quotes.length) next = { mode: 'market', source: 'AwesomeAPI',
