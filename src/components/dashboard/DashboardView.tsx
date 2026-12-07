@@ -1,3 +1,4 @@
+import { ExchangeRatesFeed } from './ExchangeRatesFeed';
 import { useLanguage } from '../../i18n/Language';
 import React, { useState, useMemo } from 'react';
 import { db } from '../../services/db';
@@ -162,6 +163,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate, appMod
           ))}
         </div>
       </div>
+
+      <ExchangeRatesFeed />
 
       {/* Demo / Production Environment Control */}
       <div className={`p-4 rounded-2xl border flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
