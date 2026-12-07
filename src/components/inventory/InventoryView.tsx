@@ -1,9 +1,11 @@
+import { useLanguage } from '../../i18n/Language';
 import React, { useState } from 'react';
 import { db } from '../../services/db';
 import { InventoryAudit, InventoryItem } from '../../types';
 import { ClipboardList, Plus, CheckCircle2, X } from 'lucide-react';
 
 export const InventoryView: React.FC = () => {
+  const {t}=useLanguage();
   const [audits, setAudits] = useState<InventoryAudit[]>(db.getInventoryAudits());
   const products = db.getProducts().filter(p => !p.isCombo);
 
@@ -141,10 +143,10 @@ export const InventoryView: React.FC = () => {
             <table className="w-full text-left text-xs">
               <thead className="bg-neutral-950/60 border-b border-neutral-800 text-[11px] font-bold text-neutral-400 uppercase">
                 <tr>
-                  <th className="py-2.5 px-3">Produto</th>
+                  <th className="py-2.5 px-3">{t("Produto")}</th>
                   <th className="py-2.5 px-3 text-center">Estoque Sistema</th>
-                  <th className="py-2.5 px-3 text-center">Contagem Física</th>
-                  <th className="py-2.5 px-3 text-center">Divergência</th>
+                  <th className="py-2.5 px-3 text-center">{t("Contagem Física")}</th>
+                  <th className="py-2.5 px-3 text-center">{t("Divergência")}</th>
                   <th className="py-2.5 px-3 text-right">Impacto Financeiro (Custo)</th>
                 </tr>
               </thead>
@@ -275,13 +277,13 @@ export const InventoryView: React.FC = () => {
                   onClick={() => setIsNewModalOpen(false)}
                   className="px-4 py-2 rounded-xl bg-neutral-800 text-neutral-300 text-xs font-semibold cursor-pointer"
                 >
-                  Cancelar
+                  {t("Cancelar")}
                 </button>
                 <button
                   type="submit"
                   className="px-6 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-neutral-950 font-bold text-xs uppercase tracking-wider cursor-pointer shadow-md"
                 >
-                  Iniciar Contagem
+                  {t("Iniciar Contagem")}
                 </button>
               </div>
             </form>

@@ -1,9 +1,11 @@
+import { useLanguage } from '../../i18n/Language';
 import React, { useState } from 'react';
 import { db } from '../../services/db';
 import { StockMovement, Product, MovementType } from '../../types';
 import { Boxes, Plus, AlertCircle, ArrowDownRight, ArrowUpRight, Filter, Search, X } from 'lucide-react';
 
 export const StockView: React.FC = () => {
+  const {t}=useLanguage();
   const [movements, setMovements] = useState<StockMovement[]>(db.getStockMovements());
   const products = db.getProducts().filter(p => !p.isCombo);
 
@@ -73,7 +75,7 @@ export const StockView: React.FC = () => {
           className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-neutral-950 text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shadow-md cursor-pointer transition-colors"
         >
           <Plus size={16} />
-          <span>Lançar Ajuste Manual</span>
+          <span>{t("Lançar Ajuste Manual")}</span>
         </button>
       </div>
 
@@ -117,13 +119,13 @@ export const StockView: React.FC = () => {
           <table className="w-full text-left text-xs">
             <thead className="bg-neutral-950/70 border-b border-neutral-800 text-[11px] font-bold text-neutral-400 uppercase tracking-wider">
               <tr>
-                <th className="py-3 px-4">Data &amp; Hora</th>
-                <th className="py-3 px-3">Tipo</th>
-                <th className="py-3 px-3">Produto</th>
+                <th className="py-3 px-4">{t("Data & Hora")}</th>
+                <th className="py-3 px-3">{t("Tipo")}</th>
+                <th className="py-3 px-3">{t("Produto")}</th>
                 <th className="py-3 px-3 text-center">Qtd Movimentada</th>
                 <th className="py-3 px-3 text-center">Antes &rarr; Depois</th>
-                <th className="py-3 px-4">Motivo / Documento</th>
-                <th className="py-3 px-4 text-right">Usuário</th>
+                <th className="py-3 px-4">{t("Motivo / Documento")}</th>
+                <th className="py-3 px-4 text-right">{t("Usuário")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-800/60 font-medium">
@@ -253,13 +255,13 @@ export const StockView: React.FC = () => {
                   onClick={() => setIsModalOpen(false)}
                   className="px-4 py-2 rounded-xl bg-neutral-800 text-neutral-300 text-xs font-semibold cursor-pointer"
                 >
-                  Cancelar
+                  {t("Cancelar")}
                 </button>
                 <button
                   type="submit"
                   className="px-6 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-neutral-950 font-bold text-xs uppercase tracking-wider cursor-pointer shadow-md"
                 >
-                  Confirmar Ajuste
+                  {t("Confirmar Ajuste")}
                 </button>
               </div>
             </form>

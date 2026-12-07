@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/Language';
 import React, { useState } from 'react';
 import { db } from '../../services/db';
 import { printService } from '../../services/printService';
@@ -23,6 +24,7 @@ interface SalesHistoryViewProps {
 }
 
 export const SalesHistoryView: React.FC<SalesHistoryViewProps> = ({ currentUser }) => {
+  const {t}=useLanguage();
   const [sales, setSales] = useState<Sale[]>(db.getSales());
   const store = db.getStore();
 
@@ -115,7 +117,7 @@ export const SalesHistoryView: React.FC<SalesHistoryViewProps> = ({ currentUser 
           onChange={e => setStatusFilter(e.target.value as any)}
           className="bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400"
         >
-          <option value="ALL">Todas as Vendas</option>
+          <option value="ALL">{t("Todas as Vendas")}</option>
           <option value="PAGA">Vendas Concluídas (Pagas)</option>
           <option value="CANCELADA">Vendas Canceladas (Estornadas)</option>
         </select>
@@ -127,14 +129,14 @@ export const SalesHistoryView: React.FC<SalesHistoryViewProps> = ({ currentUser 
           <table className="w-full text-left text-xs">
             <thead className="bg-neutral-950/70 border-b border-neutral-800 text-[11px] font-bold text-neutral-400 uppercase tracking-wider">
               <tr>
-                <th className="py-3 px-4">Venda #</th>
-                <th className="py-3 px-3">Data / Hora</th>
-                <th className="py-3 px-3">Cliente</th>
-                <th className="py-3 px-3">Operador</th>
-                <th className="py-3 px-3">Formas de Pagamento</th>
-                <th className="py-3 px-3 text-right">Valor Total</th>
-                <th className="py-3 px-3 text-center">Status</th>
-                <th className="py-3 px-4 text-right">Ações</th>
+                <th className="py-3 px-4">{t("Venda #")}</th>
+                <th className="py-3 px-3">{t("Data / Hora")}</th>
+                <th className="py-3 px-3">{t("Cliente")}</th>
+                <th className="py-3 px-3">{t("Operador")}</th>
+                <th className="py-3 px-3">{t("Formas de Pagamento")}</th>
+                <th className="py-3 px-3 text-right">{t("Valor Total")}</th>
+                <th className="py-3 px-3 text-center">{t("Status")}</th>
+                <th className="py-3 px-4 text-right">{t("Ações")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-800/60 font-medium">
@@ -287,7 +289,7 @@ export const SalesHistoryView: React.FC<SalesHistoryViewProps> = ({ currentUser 
                   <span className="text-white">{selectedSale.cashierName}</span>
                 </div>
                 <div>
-                  <span className="text-neutral-500 block">Cliente:</span>
+                  <span className="text-neutral-500 block">{t("Cliente:")}</span>
                   <span className="text-white">{selectedSale.customerName || 'Balcão (Anônimo)'}</span>
                 </div>
                 <div>
@@ -321,7 +323,7 @@ export const SalesHistoryView: React.FC<SalesHistoryViewProps> = ({ currentUser 
 
               {/* Payments */}
               <div>
-                <h4 className="text-xs font-bold text-neutral-400 mb-2">Formas de Pagamento</h4>
+                <h4 className="text-xs font-bold text-neutral-400 mb-2">{t("Formas de Pagamento")}</h4>
                 <div className="space-y-1">
                   {selectedSale.payments.map((p, idx) => (
                     <div key={idx} className="flex justify-between text-xs py-1 border-b border-neutral-800/60 last:border-0">
@@ -349,7 +351,7 @@ export const SalesHistoryView: React.FC<SalesHistoryViewProps> = ({ currentUser 
                 onClick={() => setSelectedSale(null)}
                 className="px-4 py-2 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 text-xs font-semibold rounded-xl"
               >
-                Fechar
+                {t("Fechar")}
               </button>
             </div>
           </div>
@@ -393,13 +395,13 @@ export const SalesHistoryView: React.FC<SalesHistoryViewProps> = ({ currentUser 
                   onClick={() => setCancelModalSale(null)}
                   className="px-4 py-2 rounded-xl bg-neutral-800 text-neutral-300 text-xs font-semibold cursor-pointer"
                 >
-                  Voltar
+                  {t("Voltar")}
                 </button>
                 <button
                   type="submit"
                   className="px-6 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs uppercase tracking-wider cursor-pointer shadow-md"
                 >
-                  Confirmar Estorno
+                  {t("Confirmar Estorno")}
                 </button>
               </div>
             </form>
@@ -435,7 +437,7 @@ export const SalesHistoryView: React.FC<SalesHistoryViewProps> = ({ currentUser 
                 onClick={() => setXmlModalSale(null)}
                 className="px-4 py-2 bg-neutral-800 text-neutral-300 text-xs font-semibold rounded-xl"
               >
-                Fechar
+                {t("Fechar")}
               </button>
             </div>
           </div>
