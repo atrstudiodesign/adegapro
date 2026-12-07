@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/Language';
 import React, { useState } from 'react';
 import { db } from '../../services/db';
 import { AccountPayable, AccountReceivable, FinancialEntry } from '../../types';
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 
 export const FinanceView: React.FC = () => {
+  const {t}=useLanguage();
   const [tab, setTab] = useState<'PAGAR' | 'RECEBER' | 'FLUXO'>('PAGAR');
   const [payables, setPayables] = useState<AccountPayable[]>(db.getAccountsPayable());
   const [receivables, setReceivables] = useState<AccountReceivable[]>(db.getAccountsReceivable());
@@ -164,12 +166,12 @@ export const FinanceView: React.FC = () => {
           <table className="w-full text-left text-xs">
             <thead className="bg-neutral-950/70 border-b border-neutral-800 text-[11px] font-bold text-neutral-400 uppercase">
               <tr>
-                <th className="py-3 px-4">Descrição</th>
-                <th className="py-3 px-3">Categoria</th>
-                <th className="py-3 px-3">Vencimento</th>
-                <th className="py-3 px-3 text-right">Valor</th>
-                <th className="py-3 px-3 text-center">Status</th>
-                <th className="py-3 px-4 text-right">Ação</th>
+                <th className="py-3 px-4">{t("Descrição")}</th>
+                <th className="py-3 px-3">{t("Categoria")}</th>
+                <th className="py-3 px-3">{t("Vencimento")}</th>
+                <th className="py-3 px-3 text-right">{t("Valor")}</th>
+                <th className="py-3 px-3 text-center">{t("Status")}</th>
+                <th className="py-3 px-4 text-right">{t("Ação")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-800/60 font-medium">
@@ -236,12 +238,12 @@ export const FinanceView: React.FC = () => {
           <table className="w-full text-left text-xs">
             <thead className="bg-neutral-950/70 border-b border-neutral-800 text-[11px] font-bold text-neutral-400 uppercase">
               <tr>
-                <th className="py-3 px-4">Cliente</th>
+                <th className="py-3 px-4">{t("Cliente")}</th>
                 <th className="py-3 px-3">Descrição / Venda</th>
-                <th className="py-3 px-3">Vencimento</th>
+                <th className="py-3 px-3">{t("Vencimento")}</th>
                 <th className="py-3 px-3 text-right">Valor Fiado</th>
-                <th className="py-3 px-3 text-center">Status</th>
-                <th className="py-3 px-4 text-right">Ação</th>
+                <th className="py-3 px-3 text-center">{t("Status")}</th>
+                <th className="py-3 px-4 text-right">{t("Ação")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-800/60 font-medium">
@@ -306,12 +308,12 @@ export const FinanceView: React.FC = () => {
           <table className="w-full text-left text-xs">
             <thead className="bg-neutral-950/70 border-b border-neutral-800 text-[11px] font-bold text-neutral-400 uppercase">
               <tr>
-                <th className="py-3 px-4">Data / Hora</th>
-                <th className="py-3 px-3">Tipo</th>
-                <th className="py-3 px-3">Categoria</th>
-                <th className="py-3 px-3">Descrição</th>
-                <th className="py-3 px-3 text-right">Valor</th>
-                <th className="py-3 px-4">Usuário</th>
+                <th className="py-3 px-4">{t("Data / Hora")}</th>
+                <th className="py-3 px-3">{t("Tipo")}</th>
+                <th className="py-3 px-3">{t("Categoria")}</th>
+                <th className="py-3 px-3">{t("Descrição")}</th>
+                <th className="py-3 px-3 text-right">{t("Valor")}</th>
+                <th className="py-3 px-4">{t("Usuário")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-800/60 font-medium">
@@ -408,19 +410,19 @@ export const FinanceView: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-xs text-neutral-400 block mb-1">Categoria</label>
+                <label className="text-xs text-neutral-400 block mb-1">{t("Categoria")}</label>
                 <select
                   value={payableCategory}
                   onChange={e => setPayableCategory(e.target.value as any)}
                   className="w-full bg-neutral-950 border border-neutral-700 rounded-xl px-3 py-2 text-white text-xs focus:border-amber-400 focus:outline-none"
                 >
-                  <option value="FORNECEDOR">Fornecedor</option>
+                  <option value="FORNECEDOR">{t("Fornecedor")}</option>
                   <option value="ALUGUEL">Aluguel do Imóvel</option>
                   <option value="ENERGIA">Energia Elétrica</option>
                   <option value="AGUA">Água e Esgoto</option>
                   <option value="INTERNET">Internet e Telefonia</option>
                   <option value="SALARIOS">Salários e Pró-labore</option>
-                  <option value="OUTROS">Outros</option>
+                  <option value="OUTROS">{t("Outros")}</option>
                 </select>
               </div>
 
@@ -430,13 +432,13 @@ export const FinanceView: React.FC = () => {
                   onClick={() => setIsNewPayableModal(false)}
                   className="px-4 py-2 rounded-xl bg-neutral-800 text-neutral-300 text-xs font-semibold cursor-pointer"
                 >
-                  Cancelar
+                  {t("Cancelar")}
                 </button>
                 <button
                   type="submit"
                   className="px-6 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-neutral-950 font-bold text-xs uppercase tracking-wider cursor-pointer shadow-md"
                 >
-                  Salvar Conta
+                  {t("Salvar Conta")}
                 </button>
               </div>
             </form>

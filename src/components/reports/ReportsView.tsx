@@ -1,9 +1,11 @@
+import { useLanguage } from '../../i18n/Language';
 import React, { useState } from 'react';
 import { db } from '../../services/db';
 import { FinancialTransaction, Sale, SaleItem } from '../../types';
 import { BarChart3, Download, TrendingUp, Layers, Calendar, DollarSign, Package } from 'lucide-react';
 
 export const ReportsView: React.FC = () => {
+  const {t}=useLanguage();
   const [reportType, setReportType] = useState<'VENDAS_PERIODO' | 'PRODUTOS_LUCRO' | 'ESTOQUE_POSICAO' | 'DRE_SIMPLIFICADO'>('VENDAS_PERIODO');
 
   const products = db.getProducts();
@@ -166,7 +168,7 @@ export const ReportsView: React.FC = () => {
                 <th className="py-3 px-3 text-right">Preço Venda</th>
                 <th className="py-3 px-3 text-right">Lucro Bruto Unitário</th>
                 <th className="py-3 px-3 text-right">Margem %</th>
-                <th className="py-3 px-4 text-center">Estoque Atual</th>
+                <th className="py-3 px-4 text-center">{t("Estoque Atual")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-800/60 font-medium">
@@ -203,10 +205,10 @@ export const ReportsView: React.FC = () => {
           <table className="w-full text-left text-xs">
             <thead className="bg-neutral-950/70 border-b border-neutral-800 text-[11px] font-bold text-neutral-400 uppercase">
               <tr>
-                <th className="py-3 px-4">Produto</th>
+                <th className="py-3 px-4">{t("Produto")}</th>
                 <th className="py-3 px-3">EAN</th>
-                <th className="py-3 px-3 text-center">Estoque Atual</th>
-                <th className="py-3 px-3 text-center">Estoque Mínimo</th>
+                <th className="py-3 px-3 text-center">{t("Estoque Atual")}</th>
+                <th className="py-3 px-3 text-center">{t("Estoque Mínimo")}</th>
                 <th className="py-3 px-3 text-right">Custo Un</th>
                 <th className="py-3 px-4 text-right">Valor em Estoque (Patrimonial)</th>
               </tr>
@@ -235,12 +237,12 @@ export const ReportsView: React.FC = () => {
           <table className="w-full text-left text-xs">
             <thead className="bg-neutral-950/70 border-b border-neutral-800 text-[11px] font-bold text-neutral-400 uppercase">
               <tr>
-                <th className="py-3 px-4">Venda #</th>
-                <th className="py-3 px-3">Data</th>
-                <th className="py-3 px-3">Operador</th>
-                <th className="py-3 px-3">Cliente</th>
+                <th className="py-3 px-4">{t("Venda #")}</th>
+                <th className="py-3 px-3">{t("Data")}</th>
+                <th className="py-3 px-3">{t("Operador")}</th>
+                <th className="py-3 px-3">{t("Cliente")}</th>
                 <th className="py-3 px-3 text-right">Subtotal</th>
-                <th className="py-3 px-3 text-right">Desconto</th>
+                <th className="py-3 px-3 text-right">{t("Desconto")}</th>
                 <th className="py-3 px-4 text-right">Total Líquido</th>
               </tr>
             </thead>

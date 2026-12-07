@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/Language';
 import React, { useState } from 'react';
 import { db } from '../../services/db';
 import { CashSession, CashMovement, User } from '../../types';
@@ -19,6 +20,7 @@ interface CashViewProps {
 }
 
 export const CashView: React.FC<CashViewProps> = ({ currentUser, onSessionUpdated }) => {
+  const {t}=useLanguage();
   const currentSession = db.getCurrentSession();
   const allSessions = db.getCashSessions();
   const movements = currentSession ? db.getCashMovements(currentSession.id) : [];
@@ -98,7 +100,7 @@ export const CashView: React.FC<CashViewProps> = ({ currentUser, onSessionUpdate
         <div>
           <h1 className="text-xl font-black text-white tracking-tight flex items-center gap-2">
             <Wallet size={22} className="text-amber-400" />
-            <span>Gestão de Caixa &amp; Fechamento Cego</span>
+            <span>{t("Gestão de Caixa & Fechamento Cego")}</span>
           </h1>
           <p className="text-xs text-neutral-400 mt-0.5">
             Abertura, sangrias de segurança, suprimento de troco e fechamento com conferência física cega.
@@ -113,7 +115,7 @@ export const CashView: React.FC<CashViewProps> = ({ currentUser, onSessionUpdate
                 className="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-850 border border-neutral-700 text-rose-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-sm"
               >
                 <ArrowUpRight size={15} />
-                <span>Sangria (Retirada)</span>
+                <span>{t("Sangria (Retirada)")}</span>
               </button>
 
               <button
@@ -121,7 +123,7 @@ export const CashView: React.FC<CashViewProps> = ({ currentUser, onSessionUpdate
                 className="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-850 border border-neutral-700 text-emerald-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-sm"
               >
                 <ArrowDownLeft size={15} />
-                <span>Suprimento (Entrada)</span>
+                <span>{t("Suprimento (Entrada)")}</span>
               </button>
 
               <button
@@ -144,7 +146,7 @@ export const CashView: React.FC<CashViewProps> = ({ currentUser, onSessionUpdate
               className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-neutral-950 text-xs font-black uppercase tracking-wider flex items-center gap-2 shadow-lg cursor-pointer transition-colors"
             >
               <Unlock size={16} />
-              <span>Abrir Sessão de Caixa</span>
+              <span>{t("Abrir Sessão de Caixa")}</span>
             </button>
           )}
         </div>
@@ -166,7 +168,7 @@ export const CashView: React.FC<CashViewProps> = ({ currentUser, onSessionUpdate
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
                 <h3 className="font-bold text-white text-base">{currentSession.cashRegisterNumber} - EM OPERAÇÃO</h3>
                 <span className="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded font-mono">
-                  SESSÃO ABERTA
+                  {t("SESSÃO ABERTA")}
                 </span>
               </div>
               <p className="text-xs text-neutral-400 mt-1">
@@ -187,35 +189,35 @@ export const CashView: React.FC<CashViewProps> = ({ currentUser, onSessionUpdate
           {/* Quick Metrics of this Session */}
           <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-5 gap-3 pt-4">
             <div className="p-3 rounded-xl bg-neutral-950 border border-neutral-800/80">
-              <div className="text-[10px] text-neutral-500 font-bold uppercase">Fundo Inicial</div>
+              <div className="text-[10px] text-neutral-500 font-bold uppercase">{t("Fundo Inicial")}</div>
               <div className="text-base font-mono font-bold text-white">
                 R$ {currentSession.initialBalance.toFixed(2)}
               </div>
             </div>
 
             <div className="p-3 rounded-xl bg-neutral-950 border border-neutral-800/80">
-              <div className="text-[10px] text-neutral-500 font-bold uppercase">Vendas Dinheiro</div>
+              <div className="text-[10px] text-neutral-500 font-bold uppercase">{t("Vendas Dinheiro")}</div>
               <div className="text-base font-mono font-bold text-emerald-400">
                 R$ {currentSession.totalCashSales.toFixed(2)}
               </div>
             </div>
 
             <div className="p-3 rounded-xl bg-neutral-950 border border-neutral-800/80">
-              <div className="text-[10px] text-neutral-500 font-bold uppercase">Vendas PIX</div>
+              <div className="text-[10px] text-neutral-500 font-bold uppercase">{t("Vendas PIX")}</div>
               <div className="text-base font-mono font-bold text-teal-400">
                 R$ {currentSession.totalPixSales.toFixed(2)}
               </div>
             </div>
 
             <div className="p-3 rounded-xl bg-neutral-950 border border-neutral-800/80">
-              <div className="text-[10px] text-neutral-500 font-bold uppercase">Vendas Cartão</div>
+              <div className="text-[10px] text-neutral-500 font-bold uppercase">{t("Vendas Cartão")}</div>
               <div className="text-base font-mono font-bold text-blue-400">
                 R$ {(currentSession.totalCardDebitSales + currentSession.totalCardCreditSales).toFixed(2)}
               </div>
             </div>
 
             <div className="p-3 rounded-xl bg-neutral-950 border border-neutral-800/80">
-              <div className="text-[10px] text-neutral-500 font-bold uppercase">Total Sangrias</div>
+              <div className="text-[10px] text-neutral-500 font-bold uppercase">{t("Total Sangrias")}</div>
               <div className="text-base font-mono font-bold text-rose-400">
                 -R$ {currentSession.totalSangrias.toFixed(2)}
               </div>
@@ -271,7 +273,7 @@ export const CashView: React.FC<CashViewProps> = ({ currentUser, onSessionUpdate
             <Lock size={22} />
           </div>
           <div>
-            <h3 className="text-base font-bold text-white">Nenhum Caixa Aberto no Momento</h3>
+            <h3 className="text-base font-bold text-white">{t("Nenhum Caixa Aberto no Momento")}</h3>
             <p className="text-xs text-neutral-400 max-w-md mx-auto mt-1">
               Para registrar vendas no PDV, emitir cupons e receber pagamentos em dinheiro ou PIX, é necessário abrir um caixa informando o valor de suprimento inicial (troco).
             </p>
@@ -284,27 +286,27 @@ export const CashView: React.FC<CashViewProps> = ({ currentUser, onSessionUpdate
             className="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-neutral-950 text-xs font-black uppercase tracking-wider inline-flex items-center gap-2 shadow-md cursor-pointer"
           >
             <Unlock size={16} />
-            <span>Abrir Caixa Agora</span>
+            <span>{t("Abrir Caixa Agora")}</span>
           </button>
         </div>
       )}
 
       {/* Sessions History Table */}
       <div className="bg-neutral-900 border border-neutral-800/80 rounded-2xl p-5 shadow-lg">
-        <h3 className="text-sm font-bold text-white mb-3">Histórico de Fechamento de Sessões</h3>
+        <h3 className="text-sm font-bold text-white mb-3">{t("Histórico de Fechamento de Sessões")}</h3>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-neutral-950/60 border-b border-neutral-800 text-[11px] font-bold text-neutral-400 uppercase">
               <tr>
-                <th className="py-2.5 px-4">Caixa / Operador</th>
-                <th className="py-2.5 px-3">Abertura / Fechamento</th>
-                <th className="py-2.5 px-3 text-right">Fundo Inicial</th>
-                <th className="py-2.5 px-3 text-right">Total Vendas</th>
-                <th className="py-2.5 px-3 text-right">Dinheiro Esperado</th>
-                <th className="py-2.5 px-3 text-right">Dinheiro Contado</th>
-                <th className="py-2.5 px-3 text-center">Divergência</th>
-                <th className="py-2.5 px-4 text-center">Status</th>
+                <th className="py-2.5 px-4">{t("Caixa / Operador")}</th>
+                <th className="py-2.5 px-3">{t("Abertura / Fechamento")}</th>
+                <th className="py-2.5 px-3 text-right">{t("Fundo Inicial")}</th>
+                <th className="py-2.5 px-3 text-right">{t("Total Vendas")}</th>
+                <th className="py-2.5 px-3 text-right">{t("Dinheiro Esperado")}</th>
+                <th className="py-2.5 px-3 text-right">{t("Dinheiro Contado")}</th>
+                <th className="py-2.5 px-3 text-center">{t("Divergência")}</th>
+                <th className="py-2.5 px-4 text-center">{t("Status")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-800/60">
@@ -386,7 +388,7 @@ export const CashView: React.FC<CashViewProps> = ({ currentUser, onSessionUpdate
             <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <Unlock size={18} className="text-amber-400" />
-                <span>Abrir Sessão de Caixa</span>
+                <span>{t("Abrir Sessão de Caixa")}</span>
               </h3>
               <button onClick={() => setIsOpenModal(false)} className="text-neutral-400 hover:text-white">
                 <X size={18} />
@@ -428,13 +430,13 @@ export const CashView: React.FC<CashViewProps> = ({ currentUser, onSessionUpdate
                   onClick={() => setIsOpenModal(false)}
                   className="px-4 py-2 rounded-xl bg-neutral-800 text-neutral-300 text-xs font-semibold cursor-pointer"
                 >
-                  Cancelar
+                  {t("Cancelar")}
                 </button>
                 <button
                   type="submit"
                   className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-neutral-950 font-bold text-xs uppercase tracking-wider cursor-pointer shadow-md"
                 >
-                  Confirmar Abertura
+                  {t("Confirmar Abertura")}
                 </button>
               </div>
             </form>
@@ -493,13 +495,13 @@ export const CashView: React.FC<CashViewProps> = ({ currentUser, onSessionUpdate
                   onClick={() => setIsSangriaModal(false)}
                   className="px-4 py-2 rounded-xl bg-neutral-800 text-neutral-300 text-xs font-semibold cursor-pointer"
                 >
-                  Cancelar
+                  {t("Cancelar")}
                 </button>
                 <button
                   type="submit"
                   className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs uppercase tracking-wider cursor-pointer shadow-md"
                 >
-                  Confirmar Sangria
+                  {t("Confirmar Sangria")}
                 </button>
               </div>
             </form>
@@ -554,13 +556,13 @@ export const CashView: React.FC<CashViewProps> = ({ currentUser, onSessionUpdate
                   onClick={() => setIsSuprimentoModal(false)}
                   className="px-4 py-2 rounded-xl bg-neutral-800 text-neutral-300 text-xs font-semibold cursor-pointer"
                 >
-                  Cancelar
+                  {t("Cancelar")}
                 </button>
                 <button
                   type="submit"
                   className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider cursor-pointer shadow-md"
                 >
-                  Confirmar Suprimento
+                  {t("Confirmar Suprimento")}
                 </button>
               </div>
             </form>
@@ -575,7 +577,7 @@ export const CashView: React.FC<CashViewProps> = ({ currentUser, onSessionUpdate
             <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <Lock size={18} className="text-rose-400" />
-                <span>Fechamento Cego de Caixa</span>
+                <span>{t("Fechamento Cego de Caixa")}</span>
               </h3>
               <button onClick={() => setIsCloseModal(false)} className="text-neutral-400 hover:text-white">
                 <X size={18} />
@@ -613,13 +615,13 @@ export const CashView: React.FC<CashViewProps> = ({ currentUser, onSessionUpdate
                   onClick={() => setIsCloseModal(false)}
                   className="px-4 py-2 rounded-xl bg-neutral-800 text-neutral-300 text-xs font-semibold cursor-pointer"
                 >
-                  Cancelar
+                  {t("Cancelar")}
                 </button>
                 <button
                   type="submit"
                   className="px-6 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs uppercase tracking-wider cursor-pointer shadow-md"
                 >
-                  Finalizar Fechamento Cego
+                  {t("Finalizar Fechamento Cego")}
                 </button>
               </div>
             </form>

@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/Language';
 import React, { useState, useMemo } from 'react';
 import { db } from '../../services/db';
 import {
@@ -27,6 +28,7 @@ interface DashboardViewProps {
 }
 
 export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate, appMode = 'DEMO', onChangeMode, onRequestProduction }) => {
+  const {t}=useLanguage();
   const [filterPeriod, setFilterPeriod] = useState<'HOJE' | '7DIAS' | 'MES_ATUAL'>('HOJE');
 
   const products = db.getProducts();
@@ -133,7 +135,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate, appMod
       {/* Header & Filter Controls */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-neutral-800">
         <div>
-          <h1 className="text-xl font-black text-white tracking-tight">Painel Gerencial da Adega</h1>
+          <h1 className="text-xl font-black text-white tracking-tight">{t("Painel Gerencial da Adega")}</h1>
           <p className="text-xs text-neutral-400 mt-0.5">
             Métricas em tempo real de vendas, caixas, estoque de bebidas e financeiro.
           </p>
@@ -178,14 +180,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate, appMod
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-sm font-black text-white">
-                {appMode === 'DEMO' ? 'Modo Demonstração Ativo' : 'Modo Produção'}
+                {appMode === 'DEMO' ? t("Modo Demonstração Ativo") : t("Modo Produção")}
               </h2>
               <span className={`text-[10px] font-black px-2 py-0.5 rounded-full border ${
                 appMode === 'DEMO'
                   ? 'text-violet-300 border-violet-700 bg-violet-950/60'
                   : 'text-emerald-300 border-emerald-800 bg-emerald-950/60'
               }`}>
-                {appMode === 'DEMO' ? 'DADOS FICTÍCIOS' : 'SUPABASE'}
+                {appMode === 'DEMO' ? t("DADOS FICTÍCIOS") : 'SUPABASE'}
               </span>
             </div>
             <p className="text-xs text-neutral-400 mt-1 max-w-2xl">
@@ -203,7 +205,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate, appMod
               className="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-black uppercase tracking-wider flex items-center gap-2"
             >
               <MonitorPlay size={15}/>
-              Abrir Demo para Cliente
+              {t("Abrir Demo para Cliente")}
             </button>
           )}
 
@@ -220,7 +222,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate, appMod
                 }}
                 className="px-3.5 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-neutral-300 text-xs font-bold flex items-center gap-2"
               >
-                <RotateCcw size={14}/> Reiniciar Demo
+                <RotateCcw size={14}/> {" "+t("Reiniciar Demo")}
               </button>
 
               <button
@@ -228,7 +230,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate, appMod
                 className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-wider flex items-center gap-2"
               >
                 <Database size={15}/>
-                Ir para Produção
+                {t("Ir para Produção")}
               </button>
             </>
           )}
@@ -248,7 +250,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate, appMod
             onClick={() => onNavigate('products')}
             className="px-3 py-1 bg-amber-500 hover:bg-amber-400 text-neutral-950 font-bold rounded-lg transition-colors cursor-pointer"
           >
-            Ver Produtos
+            {t("Ver Produtos")}
           </button>
         </div>
       )}
@@ -258,7 +260,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate, appMod
         {/* Card 1: Faturamento Período */}
         <div className="p-4 rounded-xl bg-neutral-900 border border-neutral-800/80">
           <div className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-1">
-            Faturamento ({filterPeriod === 'HOJE' ? 'Hoje' : filterPeriod === '7DIAS' ? '7 Dias' : 'Mês'})
+            Faturamento ({filterPeriod === 'HOJE' ? t("Hoje") : filterPeriod === '7DIAS' ? '7 Dias' : 'Mês'})
           </div>
           <div className="text-xl font-black font-mono text-white">
             R$ {metrics.faturamentoPeriodo.toFixed(2)}
@@ -272,7 +274,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate, appMod
         {/* Card 2: Faturamento Mês */}
         <div className="p-4 rounded-xl bg-neutral-900 border border-neutral-800/80">
           <div className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-1">
-            Faturamento do Mês
+            {t("Faturamento do Mês")}
           </div>
           <div className="text-xl font-black font-mono text-amber-400">
             R$ {metrics.faturamentoMes.toFixed(2)}
@@ -283,7 +285,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate, appMod
         {/* Card 3: Vendas Realizadas */}
         <div className="p-4 rounded-xl bg-neutral-900 border border-neutral-800/80">
           <div className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-1">
-            Vendas Concluídas
+            {t("Vendas Concluídas")}
           </div>
           <div className="text-xl font-black font-mono text-white">
             {metrics.vendasCount}
@@ -296,7 +298,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate, appMod
         {/* Card 4: Ticket Médio */}
         <div className="p-4 rounded-xl bg-neutral-900 border border-neutral-800/80">
           <div className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-1">
-            Ticket Médio
+            {t("Ticket Médio")}
           </div>
           <div className="text-xl font-black font-mono text-white">
             R$ {metrics.ticketMedio.toFixed(2)}
@@ -307,13 +309,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate, appMod
         {/* Card 5: Saldo de Caixa Aberto */}
         <div className="p-4 rounded-xl bg-neutral-900 border border-neutral-800/80">
           <div className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-1">
-            Dinheiro em Caixa
+            {t("Dinheiro em Caixa")}
           </div>
           <div className="text-xl font-black font-mono text-emerald-400">
             R$ {metrics.saldoCaixaAtual.toFixed(2)}
           </div>
           <div className="text-[10px] text-neutral-400 mt-1">
-            {currentSession ? currentSession.cashRegisterNumber : 'Caixa fechado'}
+            {currentSession ? currentSession.cashRegisterNumber : t("Caixa fechado")}
           </div>
         </div>
 
@@ -323,7 +325,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate, appMod
           className="p-4 rounded-xl bg-neutral-900 border border-neutral-800/80 cursor-pointer hover:border-amber-500/50 transition-colors"
         >
           <div className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-1">
-            Estoque Baixo
+            {t("Estoque Baixo")}
           </div>
           <div className="text-xl font-black font-mono text-amber-400">
             {metrics.estoqueBaixo.length}
@@ -337,7 +339,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate, appMod
           className="p-4 rounded-xl bg-neutral-900 border border-neutral-800/80 cursor-pointer hover:border-rose-500/50 transition-colors"
         >
           <div className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-1">
-            Sem Estoque
+            {t("Sem Estoque")}
           </div>
           <div className="text-xl font-black font-mono text-rose-400">
             {metrics.semEstoque.length}
@@ -351,7 +353,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate, appMod
           className="p-4 rounded-xl bg-neutral-900 border border-neutral-800/80 cursor-pointer hover:border-neutral-700 transition-colors"
         >
           <div className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-1">
-            Contas a Pagar
+            {t("Contas a Pagar")}
           </div>
           <div className="text-xl font-black font-mono text-rose-400">
             R$ {metrics.totalPagar.toFixed(2)}
@@ -365,7 +367,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate, appMod
           className="p-4 rounded-xl bg-neutral-900 border border-neutral-800/80 cursor-pointer hover:border-neutral-700 transition-colors"
         >
           <div className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-1">
-            Contas a Receber (Fiado)
+            {t("Contas a Receber (Fiado)")}
           </div>
           <div className="text-xl font-black font-mono text-blue-400">
             R$ {metrics.totalReceber.toFixed(2)}
@@ -480,7 +482,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate, appMod
             onClick={() => onNavigate('stock')}
             className="text-xs text-amber-400 hover:text-amber-300 font-semibold cursor-pointer"
           >
-            Ver Histórico Completo
+            {t("Ver Histórico Completo")}
           </button>
         </div>
 

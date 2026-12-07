@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/Language';
 import React, { useState, useEffect, useRef } from 'react';
 import { Product } from '../../types';
 import { soundService } from '../../services/soundService';
@@ -40,6 +41,7 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
   currentCartCount,
   currentCartTotal
 }) => {
+  const {t}=useLanguage();
   const [codeInput, setCodeInput] = useState('');
   const [quantity, setQuantity] = useState(1);
   const [continuousMode, setContinuousMode] = useState(true);
@@ -236,7 +238,7 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
                   Venda Rápida · Bipagem Contínua
                 </h2>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">
-                  ALTO FLUXO
+                  {t("ALTO FLUXO")}
                 </span>
               </div>
               <p className="text-xs text-neutral-400">
@@ -262,7 +264,7 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
             >
               {isAudioMuted ? <VolumeX size={16} /> : <Volume2 size={16} className="animate-pulse text-emerald-400" />}
               <span className="hidden md:inline text-[11px] font-bold">
-                {isAudioMuted ? 'Mudo' : 'Bip Som'}
+                {isAudioMuted ? t("Mudo") : t("Bip Som")}
               </span>
             </button>
 
@@ -273,15 +275,15 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
                 onChange={e => setContinuousMode(e.target.checked)}
                 className="w-4 h-4 accent-amber-500 rounded cursor-pointer"
               />
-              <span className="text-[11px] font-semibold text-neutral-300">Manter aberto após bipar</span>
+              <span className="text-[11px] font-semibold text-neutral-300">{t("Manter aberto após bipar")}</span>
             </label>
 
-            <button type="button" onClick={()=>setFullScreen(v=>!v)} className="p-2 rounded-xl text-neutral-400 hover:text-white hover:bg-neutral-800" title={fullScreen?'Restaurar janela':'Tela cheia'}>{fullScreen?<Minimize2 size={20}/>:<Maximize2 size={20}/>}</button>
+            <button type="button" onClick={()=>setFullScreen(v=>!v)} className="p-2 rounded-xl text-neutral-400 hover:text-white hover:bg-neutral-800" title={fullScreen?t("Restaurar janela"):t("Tela cheia")}>{fullScreen?<Minimize2 size={20}/>:<Maximize2 size={20}/>}</button>
 
             <button
               onClick={requestClose}
               className="p-2 rounded-xl text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors cursor-pointer"
-              title="Fechar (ESC)"
+              title={t("Fechar (ESC)")}
             >
               <X size={20} />
             </button>
@@ -290,14 +292,14 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
 
         {/* Modal Body */}
         <div className={`p-6 space-y-5 overflow-y-auto ${fullScreen?'flex-1 max-h-none':'max-h-[75vh]'}`}>
-          {exitWarning&&<div className="p-4 rounded-2xl border border-amber-500/60 bg-amber-950/40 text-amber-200 flex items-start gap-3"><AlertTriangle size={19} className="shrink-0 mt-0.5"/><div><div className="font-black text-sm">Venda em andamento</div><div className="text-xs mt-1">Existem {currentCartCount} item(ns) no carrinho. Finalize ou cancele/limpe a venda no PDV antes de sair do Mini PDV.</div></div></div>}
+          {exitWarning&&<div className="p-4 rounded-2xl border border-amber-500/60 bg-amber-950/40 text-amber-200 flex items-start gap-3"><AlertTriangle size={19} className="shrink-0 mt-0.5"/><div><div className="font-black text-sm">{t("Venda em andamento")}</div><div className="text-xs mt-1">Existem {currentCartCount} item(ns) no carrinho. Finalize ou cancele/limpe a venda no PDV antes de sair do Mini PDV.</div></div></div>}
 
           {/* Main Barcode & Code Input Field */}
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="font-bold text-amber-400 flex items-center gap-1.5">
                 <Barcode size={16} />
-                <span>Código de Barras / SKU / Código do Produto</span>
+                <span>{t("Código de Barras / SKU / Código do Produto")}</span>
               </span>
               <span className="text-[11px] text-neutral-500 font-mono">
                 Atalho: [ENTER] Adicionar · [SHIFT+ENTER] Pagar
@@ -310,7 +312,7 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
                 type="text"
                 value={codeInput}
                 onChange={e => setCodeInput(e.target.value)}
-                placeholder="Bipe com o leitor ou digite o código..."
+                placeholder={t("Bipe com o leitor ou digite o código...")}
                 className="w-full bg-neutral-950 border-2 border-amber-500/50 focus:border-amber-400 rounded-2xl px-5 py-4 text-white font-mono text-lg font-bold placeholder-neutral-600 focus:outline-none focus:ring-4 focus:ring-amber-500/15 shadow-inner transition-all pr-32"
                 autoComplete="off"
                 autoFocus
@@ -318,7 +320,7 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
 
               {/* Quantity Preset Controls attached inside input */}
               <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 bg-neutral-900/90 p-1 rounded-xl border border-neutral-800">
-                <span className="text-[10px] text-neutral-400 px-1 font-bold">QTD:</span>
+                <span className="text-[10px] text-neutral-400 px-1 font-bold">{t("QTD:")}</span>
                 <input
                   type="number"
                   min="1"
@@ -332,7 +334,7 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
 
             {/* Fast Quantity Selector Buttons */}
             <div className="flex items-center gap-1.5 flex-wrap pt-1">
-              <span className="text-[11px] text-neutral-500 font-semibold mr-1">Multiplicadores:</span>
+              <span className="text-[11px] text-neutral-500 font-semibold mr-1">{t("Multiplicadores:")}</span>
               {[
                 { label: '1x Unidade', qty: 1 },
                 { label: '2x Duplo', qty: 2 },
@@ -373,7 +375,7 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
                 <CheckCircle2 size={16} className={feedback.type === 'success' ? 'text-emerald-400' : 'text-rose-400'} />
                 <span className="font-semibold">{feedback.message}</span>
               </div>
-              <span className="text-[10px] font-mono opacity-80">Pronto para o próximo</span>
+              <span className="text-[10px] font-mono opacity-80">{t("Pronto para o próximo")}</span>
             </div>
           )}
 
@@ -392,15 +394,15 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
                     <span className="font-bold text-white text-sm">{matchedProduct.name}</span>
                     {matchedProduct.isCold && (
                       <span className="text-[9px] bg-cyan-950 text-cyan-300 border border-cyan-800 px-1.5 py-0.5 rounded font-bold">
-                        GELADA
+                        {t("GELADA")}
                       </span>
                     )}
                   </div>
                   <div className="text-xs text-neutral-400 font-mono mt-0.5 flex items-center gap-2">
-                    <span>Cód: {matchedProduct.barcode}</span>
+                    <span>{t("Cód:")+" "} {matchedProduct.barcode}</span>
                     <span>•</span>
                     <span className={matchedProduct.currentStock > 0 ? 'text-emerald-400' : 'text-rose-400'}>
-                      Estoque: {matchedProduct.currentStock} un
+                      {t("Estoque:")+" "} {matchedProduct.currentStock} un
                     </span>
                   </div>
                 </div>
@@ -423,7 +425,7 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
                     className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-neutral-950 font-black text-xs uppercase tracking-wider transition-colors shadow-md flex items-center gap-1.5 cursor-pointer"
                   >
                     <Plus size={16} />
-                    <span>Adicionar</span>
+                    <span>{t("Adicionar")}</span>
                   </button>
 
                   <button
@@ -432,7 +434,7 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
                     className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider transition-colors shadow-md flex items-center gap-1.5 cursor-pointer"
                     title="Adicionar e abrir tela de pagamento imediata (Shift+Enter)"
                   >
-                    <span>Pagar Já</span>
+                    <span>{t("Pagar Já")}</span>
                     <ArrowRight size={15} />
                   </button>
                 </div>
@@ -441,8 +443,8 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
           ) : (
             codeInput.trim() && (
               <div className="p-3 rounded-xl bg-neutral-950 border border-neutral-800 text-xs text-neutral-400 flex items-center justify-between">
-                <span>Digitando código: <strong className="text-white font-mono">{codeInput}</strong>...</span>
-                <span className="text-[11px] text-neutral-500">Pressione ENTER para buscar</span>
+                <span>{t("Digitando código:")+" "} <strong className="text-white font-mono">{codeInput}</strong>...</span>
+                <span className="text-[11px] text-neutral-500">{t("Pressione ENTER para buscar")}</span>
               </div>
             )
           )}
@@ -452,9 +454,9 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
             <div className="flex items-center justify-between mb-2">
               <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider flex items-center gap-1.5">
                 <Flame size={14} className="text-amber-500" />
-                <span>Atalhos Rápidos de Maior Giro (1 Clique)</span>
+                <span>{t("Atalhos Rápidos de Maior Giro (1 Clique)")}</span>
               </span>
-              <span className="text-[10px] text-neutral-500">Clique para adicionar direto</span>
+              <span className="text-[10px] text-neutral-500">{t("Clique para adicionar direto")}</span>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -487,7 +489,7 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
           {recentScans.length > 0 && (
             <div className="pt-2 border-t border-neutral-800">
               <div className="text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-2">
-                Últimos Bipados Nesta Sessão
+                {t("Últimos Bipados Nesta Sessão")}
               </div>
               <div className="space-y-1.5">
                 {recentScans.map((scan, idx) => (
@@ -524,9 +526,9 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
               <ShoppingBag size={16} />
             </div>
             <div>
-              <div className="text-[10px] text-neutral-400 uppercase font-bold">Carrinho Atual</div>
+              <div className="text-[10px] text-neutral-400 uppercase font-bold">{t("Carrinho Atual")}</div>
               <div className="text-sm font-black font-mono text-white">
-                {currentCartCount} {currentCartCount === 1 ? 'item' : 'itens'} ·{' '}
+                {currentCartCount} {currentCartCount === 1 ? t("item") : t("itens")} ·{' '}
                 <span className="text-amber-400">R$ {currentCartTotal.toFixed(2)}</span>
               </div>
             </div>
@@ -538,7 +540,7 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
               onClick={requestClose}
               className="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-300 font-semibold text-xs transition-colors cursor-pointer"
             >
-              Concluir &amp; Fechar (ESC)
+              {t("Concluir & Fechar (ESC)")}
             </button>
           </div>
         </div>
