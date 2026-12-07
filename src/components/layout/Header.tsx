@@ -101,9 +101,9 @@ export const Header:React.FC<HeaderProps>=({
       <button onClick={()=>onNavigate('dashboard')} className="shrink-0"><BrandLogo size="sm" variant="full"/></button>
 
       <div className="hidden md:flex items-center gap-2 ml-4">
-        <button onClick={()=>onNavigate('pos')} className={navClass(currentTab==='pos')}><ShoppingCart size={15}/>PDV Completo</button>
-        <button onClick={openMiniPdv} className={navClass(false)}><Zap size={15}/>Mini PDV Rápido</button>
-        <button onClick={onMenuToggle} className={navClass(false)}><Grid3X3 size={15}/>Funcionalidades<ChevronDown size={13}/></button>
+        <button onClick={()=>onNavigate('pos')} className={navClass(currentTab==='pos')}><ShoppingCart size={15}/>{t('PDV Completo')}</button>
+        <button onClick={openMiniPdv} className={navClass(false)}><Zap size={15}/>{t('Mini PDV Rápido')}</button>
+        <button onClick={onMenuToggle} className={navClass(false)}><Grid3X3 size={15}/>{t('Funcionalidades')}<ChevronDown size={13}/></button>
       </div>
 
       <div className="ml-auto flex items-center gap-2 sm:gap-3">
@@ -115,7 +115,7 @@ export const Header:React.FC<HeaderProps>=({
           {(unreadNotifications+hrPending)>0&&<span className="absolute top-0.5 right-0.5 min-w-4 h-4 px-1 rounded-full bg-red-500 text-white text-[8px] font-black grid place-items-center">{(unreadNotifications+hrPending)>9?'9+':unreadNotifications+hrPending}</span>}
         </button>
         {notificationsOpen&&<div className="absolute right-0 top-12 z-[80] w-[min(92vw,390px)] max-h-[70vh] overflow-hidden rounded-2xl border border-neutral-700 bg-[#0b0f13] shadow-2xl">
-          <div className="p-4 border-b border-neutral-800 flex items-center justify-between"><div><div className="text-sm font-black">Notificações</div><div className="text-[10px] text-neutral-500">{unreadNotifications+hrPending} pendência(s) ativa(s)</div></div><button onClick={()=>setNotificationsOpen(false)} className="text-[10px] text-neutral-400 hover:text-white">FECHAR</button></div>
+          <div className="p-4 border-b border-neutral-800 flex items-center justify-between"><div><div className="text-sm font-black">{t('Notificações')}</div><div className="text-[10px] text-neutral-500">{unreadNotifications+hrPending} pendência(s) ativa(s)</div></div><button onClick={()=>setNotificationsOpen(false)} className="text-[10px] text-neutral-400 hover:text-white">FECHAR</button></div>
           <div className="max-h-[55vh] overflow-y-auto p-2 space-y-2">
             {hrPending>0&&['ADMINISTRADOR','GERENTE'].includes(currentUser.role)&&<button onClick={()=>{setNotificationsOpen(false);onNavigate('hr')}} className="w-full text-left p-3 rounded-xl border border-amber-800/40 bg-amber-950/20 hover:bg-amber-950/35"><div className="text-[10px] font-black text-amber-400 uppercase">RH</div><div className="text-xs font-bold mt-1">{hrPending} pendência(s){Number(hrAlerts?.overdue||0)>0?' · '+hrAlerts.overdue+' atrasada(s)':''}</div><div className="text-[10px] text-neutral-500 mt-1">Abrir agenda e alertas do RH</div></button>}
             {notificationItems.map((n:any,i:number)=><button key={i} onClick={()=>{setNotificationsOpen(false);onNavigate(n.tab||'dashboard')}} className="w-full text-left p-3 rounded-xl border border-neutral-800 bg-neutral-900/70 hover:border-neutral-600"><div className="text-[9px] uppercase tracking-wider text-neutral-500 font-black">{n.kind}</div><div className="text-xs font-bold mt-1">{n.title}</div>{n.detail&&<div className="text-[10px] text-neutral-400 mt-1">{n.detail}</div>}</button>)}
@@ -126,21 +126,21 @@ export const Header:React.FC<HeaderProps>=({
 
         <button onClick={()=>onNavigate('store-profile')} className="hidden lg:flex h-11 min-w-48 px-3 rounded-xl border border-neutral-700 bg-[#0d1217] items-center gap-3 text-left">
           <StoreIcon size={17} className="text-neutral-300"/>
-          <div className="min-w-0 flex-1"><div className="text-[9px] text-neutral-500">Loja Atual</div><div className="text-xs font-bold truncate">{store.tradeName||store.name}</div></div>
+          <div className="min-w-0 flex-1"><div className="text-[9px] text-neutral-500">{t('Loja Atual')}</div><div className="text-xs font-bold truncate">{store.tradeName||store.name}</div></div>
           <ChevronDown size={14} className="text-neutral-500"/>
         </button>
 
         <div className="flex items-center gap-2 sm:gap-3">
           <span className="w-10 h-10 rounded-full bg-slate-100 text-slate-900 grid place-items-center text-xs font-black">{initials}</span>
-          <span className="hidden xl:block text-left"><span className="block text-xs font-black">{currentUser.name}</span><span className="block text-[10px] text-neutral-400">Operador PDV</span></span>
+          <span className="hidden xl:block text-left"><span className="block text-xs font-black">{currentUser.name}</span><span className="block text-[10px] text-neutral-400">{t('Operador PDV')}</span></span>
         </div>
-        {onLock&&<button onClick={onLock} title="Abrir tela de bloqueio" className="h-10 px-3 rounded-xl border border-neutral-700 bg-[#0d1217] text-neutral-200 flex items-center gap-2 text-[10px] font-black hover:border-amber-400/60"><Lock size={14}/><span className="hidden lg:inline">Tela de bloqueio</span></button>}
+        {onLock&&<button onClick={onLock} title="Abrir tela de bloqueio" className="h-10 px-3 rounded-xl border border-neutral-700 bg-[#0d1217] text-neutral-200 flex items-center gap-2 text-[10px] font-black hover:border-amber-400/60"><Lock size={14}/><span className="hidden lg:inline">{t('Tela de bloqueio')}</span></button>}
       </div>
 
       <div className="md:hidden fixed bottom-3 left-3 right-3 z-50 grid grid-cols-3 gap-2 p-2 rounded-2xl bg-[#090d11]/95 border border-neutral-700 shadow-2xl backdrop-blur">
         <button onClick={()=>onNavigate('pos')} className={navClass(currentTab==='pos')}><ShoppingCart size={14}/><span className="hidden min-[420px]:inline">PDV</span></button>
         <button onClick={openMiniPdv} className={navClass(false)}><Zap size={14}/><span className="hidden min-[420px]:inline">Mini PDV</span></button>
-        <button onClick={onMenuToggle} className={navClass(false)}><Grid3X3 size={14}/><span className="hidden min-[420px]:inline">Funções</span></button>
+        <button onClick={onMenuToggle} className={navClass(false)}><Grid3X3 size={14}/><span className="hidden min-[420px]:inline">{t('Funções')}</span></button>
       </div>
       </header>
       {hrPending>0&&['ADMINISTRADOR','GERENTE'].includes(currentUser.role)&&<button onClick={()=>onNavigate('hr')} className={`w-full min-h-9 px-3 sm:px-5 flex items-center gap-2 text-left border-b text-[10px] sm:text-xs font-bold ${Number(hrAlerts?.overdue||0)>0||Number(hrAlerts?.urgent||0)>0?'bg-rose-950/90 border-rose-800 text-rose-200':'bg-amber-950/90 border-amber-800 text-amber-100'}`}>
@@ -158,12 +158,13 @@ export const Header:React.FC<HeaderProps>=({
       <div className="hidden xl:flex items-center gap-2 text-xs text-neutral-400"><StoreIcon size={14} className="text-amber-400"/><span className="text-neutral-200 font-medium">{store.tradeName||store.name}</span><span className="text-neutral-600">·</span><span>{currentSession?currentSession.cashRegisterNumber+' aberto':'Caixa fechado'}</span></div>
     </div>
     <div className="flex items-center gap-2">
+      <LanguagePicker />
       <DesktopWindowsMenu currentUser={currentUser}/>
-      <button onClick={()=>onNavigate('pos')} className={navClass(false)}><ShoppingCart size={15}/><span className="hidden sm:inline">PDV Completo</span></button>
-      <button onClick={openMiniPdv} className={navClass(false)}><Zap size={15}/><span className="hidden md:inline">Mini PDV Rápido</span></button>
+      <button onClick={()=>onNavigate('pos')} className={navClass(false)}><ShoppingCart size={15}/><span className="hidden sm:inline">{t('PDV Completo')}</span></button>
+      <button onClick={openMiniPdv} className={navClass(false)}><Zap size={15}/><span className="hidden md:inline">{t('Mini PDV Rápido')}</span></button>
       <button onClick={()=>setTheme(t=>t==='dark'?'light':'dark')} className="w-10 h-10 rounded-xl border border-neutral-700 bg-neutral-900 text-neutral-300 grid place-items-center">{theme==='dark'?<Sun size={15}/>:<Moon size={15}/>}</button>
       <div className="hidden lg:block"><OfflineSyncControl/></div><div className="hidden lg:block"><PWAInstallButton/></div>
-      {onLock&&<button onClick={onLock} title="Tela de bloqueio" className="h-10 px-3 rounded-xl border border-neutral-700 bg-neutral-900 text-neutral-300 flex items-center gap-2 text-[10px] font-black"><Lock size={14}/><span className="hidden md:inline">Tela de bloqueio</span></button>}
+      {onLock&&<button onClick={onLock} title="Tela de bloqueio" className="h-10 px-3 rounded-xl border border-neutral-700 bg-neutral-900 text-neutral-300 flex items-center gap-2 text-[10px] font-black"><Lock size={14}/><span className="hidden md:inline">{t('Tela de bloqueio')}</span></button>}
     </div>
   </header></>;
 };

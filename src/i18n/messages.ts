@@ -476,6 +476,14 @@ const dictionary: Record<string, readonly [string,string]> = {
   "Contas a Pagar":["Accounts payable","Cuentas por pagar"],
   "Contas a Receber (Fiado)":["Accounts receivable (store credit)","Cuentas por cobrar (crédito de tienda)"],
   "Ver Histórico Completo":["View full history","Ver historial completo"],
+  'PDV Completo':['Full POS','TPV completo'],
+  'Mini PDV Rápido':['Quick POS','TPV rápido'],
+  'Funcionalidades':['Features','Funciones'],
+  'Notificações':['Notifications','Notificaciones'],
+  'Loja Atual':['Current store','Tienda actual'],
+  'Operador PDV':['POS operator','Operador de TPV'],
+  'Tela de bloqueio':['Lock screen','Pantalla de bloqueo'],
+  'Funções':['Features','Funciones'],
 };
 export function translate(language: Language, source: string): string {
   if (language === 'pt-BR' || !Object.hasOwn(dictionary,source)) return source;
