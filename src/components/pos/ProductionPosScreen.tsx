@@ -1,4 +1,4 @@
-import { formatBrazilMoney } from '../../i18n/marketMoney';
+import { useOperatingMoney } from '../../i18n/OperatingMoney';
 import { useLanguage } from '../../i18n/Language';
 import QRCode from 'qrcode';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -23,9 +23,9 @@ type Line={product:Product;quantity:number};
 type PayMethod='DINHEIRO'|'PIX'|'DEBITO'|'CREDITO'|'VOUCHER'|'FIADO';
 
 const normalizeSearch=(value:string|undefined|null)=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-const money=(v:number)=>formatBrazilMoney(Number(v||0));
 
 export const ProductionPosScreen:React.FC<Props>=({currentUser,currentSession,onNavigate,onSessionUpdated})=>{
+  const { currency, currencyLabel, formatMoney: money } = useOperatingMoney();
   const {t}=useLanguage();
   const [products,setProducts]=useState<Product[]>([]);
   const [customers,setCustomers]=useState<Customer[]>([]);
@@ -120,6 +120,7 @@ export const ProductionPosScreen:React.FC<Props>=({currentUser,currentSession,on
   const change=method==='DINHEIRO'?Math.max(0,tenderedNumber-total):0;
 
   const customerDisplaySnapshot=useMemo(()=>({
+    currency,
     storeName:store?.tradeName||store?.name||'ADEGA PRO',
     storeLogoUrl:store?.logoUrl,
     items:cart.map(line=>({
@@ -132,7 +133,7 @@ export const ProductionPosScreen:React.FC<Props>=({currentUser,currentSession,on
     discount,
     total:cart.length>0?total:Number(lastReceipt?.total||0),
     status:(cart.length>0?'OPEN':lastReceipt?'COMPLETED':'WAITING') as 'WAITING'|'OPEN'|'COMPLETED'
-  }),[cart,discount,lastReceipt,store,subtotal,total]);
+  }),[cart,discount,lastReceipt,store,subtotal,total,currency]);
 
   useEffect(()=>{
     const publish=()=>publishCustomerDisplay({...customerDisplaySnapshot,updatedAt:Date.now()});
@@ -184,6 +185,7 @@ export const ProductionPosScreen:React.FC<Props>=({currentUser,currentSession,on
     if(normalizedDiscount<0||normalizedDiscount>normalizedSubtotal){setError('Desconto inválido. O desconto não pode superar o subtotal.');return;}
     if(method==='DINHEIRO'&&(!Number.isFinite(tenderedNumber)||tenderedNumber+0.001<total)){setError('Valor recebido em dinheiro é menor que o total da venda.');return;}
     if(method==='FIADO'&&!customerId){setError('Selecione um cliente para registrar venda fiada.');return;}
+    if(method==='PIX'&&currency!=='BRL'){setError('PIX só está disponível em BRL.');return;}
     if(method==='PIX'&&pixStatus!=='PAID'){setError('Confirme o PIX como PAGO antes de finalizar a venda.');return;}
 
     const paymentAmount=method==='DINHEIRO'?tenderedNumber:total;
@@ -233,7 +235,7 @@ export const ProductionPosScreen:React.FC<Props>=({currentUser,currentSession,on
           method,
           amount:paymentAmount,
           change_amount:paymentChange,
-          provider:method==='PIX'?'MANUAL_PIX':method==='DEBITO'||method==='CREDITO'?'CARD_TERMINAL':'MANUAL'
+          provider:method==='PIX'?'MANUAL_PIX':currency==='BRL'&&(method==='DEBITO'||method==='CREDITO')?'CARD_TERMINAL':'MANUAL'
         }],
         surcharge:0
       });
@@ -308,7 +310,7 @@ export const ProductionPosScreen:React.FC<Props>=({currentUser,currentSession,on
     setError('');
   };
 
-  const selectPayment=async(id:PayMethod)=>{if(id==='CREDITO'){setCardOpen(true);return;}if(id==='PIX'){if(!pixConfig?.enabled||!pixConfig?.pix_key){setError('PIX não configurado. Cadastre em Integrações & Pagamentos.');return;}setMethod(id);setPixStatus('PENDING');try{setPixQr(await QRCode.toDataURL(pixConfig.pix_key,{width:320,margin:2}));setPixOpen(true);}catch{setError('Não foi possível gerar o QR Code PIX.');}}else{setMethod(id);setPixStatus('PENDING');}};
+  const selectPayment=async(id:PayMethod)=>{if(id==='CREDITO'){setCardOpen(true);return;}if(id==='PIX'){if(currency!=='BRL')return;if(!pixConfig?.enabled||!pixConfig?.pix_key){setError('PIX não configurado. Cadastre em Integrações & Pagamentos.');return;}setMethod(id);setPixStatus('PENDING');try{setPixQr(await QRCode.toDataURL(pixConfig.pix_key,{width:320,margin:2}));setPixOpen(true);}catch{setError('Não foi possível gerar o QR Code PIX.');}}else{setMethod(id);setPixStatus('PENDING');}};
   const paymentButton=(id:PayMethod,label:string,Icon:any)=>(
     <button onClick={()=>void selectPayment(id)} className={`flex-1 min-w-[82px] h-11 rounded-xl border flex items-center justify-center gap-2 text-xs font-black transition-all ${method===id?'bg-amber-400 border-amber-300 text-neutral-950':'bg-[#10151b] border-neutral-700 text-neutral-200 hover:border-neutral-500'}`}>
       <Icon size={15}/>{label}
@@ -350,7 +352,7 @@ export const ProductionPosScreen:React.FC<Props>=({currentUser,currentSession,on
         </label>
         <label className="block mt-3 text-xs text-neutral-300">{t("Valor inicial do caixa")}
           <div className="mt-1.5 h-12 rounded-xl border border-neutral-700 bg-[#0a0e12] flex items-center">
-            <span className="px-4 text-sm font-black">R$</span>
+            <span className="px-4 text-sm font-black">{currencyLabel}</span>
             <input value={openingBalance} onChange={e=>setOpeningBalance(e.target.value)} inputMode="decimal" className="flex-1 h-full bg-transparent outline-none text-sm font-bold"/>
           </div>
         </label>
@@ -382,7 +384,7 @@ export const ProductionPosScreen:React.FC<Props>=({currentUser,currentSession,on
 
         <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-1">
           <button onClick={()=>setShowIntegrations(v=>!v)} className="shrink-0 h-9 px-3 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-300 flex items-center gap-2 text-[10px] font-black"><Cable size={13}/>{t("Integrações")}</button>
-          {showIntegrations&&integrationProviders.map(p=>{const s=integrationStatus(p.id);return <button key={p.id} onClick={()=>onNavigate('integrations')} className={`shrink-0 h-9 px-3 rounded-lg border flex items-center gap-2 text-[9px] font-black ${s.online?'border-emerald-700/60 bg-emerald-950/30 text-emerald-300':s.active?'border-amber-700/60 bg-amber-950/30 text-amber-300':'border-neutral-800 bg-neutral-900 text-neutral-500'}`}>{s.online?<Wifi size={12}/>:<WifiOff size={12}/>}<span>{p.label}</span><span className="opacity-70">{s.label}</span></button>})}
+          {showIntegrations&&integrationProviders.filter(x=>currency==='BRL'||!['ASAAS','PAGSEGURO','MERCADO_PAGO','CARD_TERMINAL','FISCAL'].includes(x.id)).map(p=>{const s=integrationStatus(p.id);return <button key={p.id} onClick={()=>onNavigate('integrations')} className={`shrink-0 h-9 px-3 rounded-lg border flex items-center gap-2 text-[9px] font-black ${s.online?'border-emerald-700/60 bg-emerald-950/30 text-emerald-300':s.active?'border-amber-700/60 bg-amber-950/30 text-amber-300':'border-neutral-800 bg-neutral-900 text-neutral-500'}`}>{s.online?<Wifi size={12}/>:<WifiOff size={12}/>}<span>{p.label}</span><span className="opacity-70">{s.label}</span></button>})}
         </div>
 
         <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
@@ -394,7 +396,7 @@ export const ProductionPosScreen:React.FC<Props>=({currentUser,currentSession,on
           <label className="flex items-center gap-1 text-neutral-400">{t("Ordenar")+" "} <select aria-label={t("Ordenar produtos")} value={sortBy} onChange={e=>setSortBy(e.target.value)} className="bg-[#10151b] border border-neutral-700 rounded-lg px-2 py-2 text-white"><option value="name">{t("Nome A–Z")}</option><option value="price_asc">{t("Menor preço")}</option><option value="price_desc">{t("Maior preço")}</option></select></label>
           <label className="flex items-center gap-1 text-neutral-400">{t("Marca")+" "} <select aria-label={t("Filtrar marca")} value={brandFilter} onChange={e=>setBrandFilter(e.target.value)} className="bg-[#10151b] border border-neutral-700 rounded-lg px-2 py-2 text-white"><option value="ALL">{t("Todas")}</option>{[...new Set(products.map(p=>p.brand).filter(Boolean))].sort().map(b=><option key={b} value={b}>{b}</option>)}</select></label>
           <label className="flex items-center gap-1 text-neutral-400">{t("Estoque")+" "} <select aria-label={t("Filtrar estoque")} value={stockFilter} onChange={e=>setStockFilter(e.target.value)} className="bg-[#10151b] border border-neutral-700 rounded-lg px-2 py-2 text-white"><option value="ALL">{t("Todos")}</option><option value="IN_STOCK">{t("Disponível")}</option><option value="LOW">{t("Baixo (até 5)")}</option></select></label>
-          <label className="flex items-center gap-1 text-neutral-400">{t("Preço")+" "} <select aria-label={t("Filtrar preço")} value={priceFilter} onChange={e=>setPriceFilter(e.target.value)} className="bg-[#10151b] border border-neutral-700 rounded-lg px-2 py-2 text-white"><option value="ALL">{t("Todos")}</option><option value="UNDER_20">{t("Até R$ 20")}</option><option value="20_50">R$ 20–50</option><option value="OVER_50">{t("Acima de R$ 50")}</option></select></label>
+          <label className="flex items-center gap-1 text-neutral-400">{t("Preço")+" "} <select aria-label={t("Filtrar preço")} value={priceFilter} onChange={e=>setPriceFilter(e.target.value)} className="bg-[#10151b] border border-neutral-700 rounded-lg px-2 py-2 text-white"><option value="ALL">{t("Todos")}</option><option value="UNDER_20">{t("Até R$ 20").replace('R$', currencyLabel)}</option><option value="20_50">{currencyLabel} 20–50</option><option value="OVER_50">{t("Acima de R$ 50").replace('R$', currencyLabel)}</option></select></label>
           <div className="ml-auto flex rounded-lg border border-neutral-700 overflow-hidden"><button onClick={()=>setProductView('grid')} className={`px-3 py-2 ${productView==='grid'?'bg-amber-400 text-black':'bg-[#10151b]'}`}>{t("▦ Grade")}</button><button onClick={()=>setProductView('list')} className={`px-3 py-2 ${productView==='list'?'bg-amber-400 text-black':'bg-[#10151b]'}`}>{t("☷ Lista")}</button></div>
         </div>
         <div className={`mt-3 grid gap-2 ${productView==='list'?'grid-cols-1 sm:grid-cols-2':'grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5'}`}>
@@ -457,12 +459,12 @@ export const ProductionPosScreen:React.FC<Props>=({currentUser,currentSession,on
           </div>
 
           
-          <label className="block mt-3 text-xs text-neutral-400">{t('Desconto (R$)')}<input aria-label={t("Desconto em reais")} type="number" min="0" max={subtotal} step="0.01" value={discount||''} onChange={e=>setDiscount(Math.max(0,Math.min(subtotal,Number(e.target.value)||0)))} className="mt-1 w-full h-10 rounded-lg border border-neutral-700 bg-[#11171d] px-3 text-xs outline-none focus:border-amber-400"/></label>
+          <label className="block mt-3 text-xs text-neutral-400">{t('Desconto (R$)').replace('R$', currencyLabel)}<input aria-label={t('Desconto') + ' (' + currencyLabel + ')'} type="number" min="0" max={subtotal} step="0.01" value={discount||''} onChange={e=>setDiscount(Math.max(0,Math.min(subtotal,Number(e.target.value)||0)))} className="mt-1 w-full h-10 rounded-lg border border-neutral-700 bg-[#11171d] px-3 text-xs outline-none focus:border-amber-400"/></label>
 
           <div className="mt-3 grid grid-cols-2 gap-2">
             <button onClick={()=>void selectPayment('DINHEIRO')} className={`col-span-2 rounded-lg border p-3 text-xs font-bold ${method==='DINHEIRO'?'bg-emerald-800 border-emerald-400':'border-neutral-700'}`}><Banknote size={17} className="mx-auto mb-1"/>{t("Dinheiro")}</button>
             <button onClick={()=>setCardOpen(true)} className={`rounded-lg border p-2 text-xs font-bold ${method==='DEBITO'||method==='CREDITO'?'bg-blue-800 border-blue-400':'border-neutral-700'}`}><CreditCard size={17} className="mx-auto mb-1"/>{t("Cartão")}</button>
-            <button onClick={()=>void selectPayment('PIX')} className={`rounded-lg border p-2 text-xs font-bold ${method==='PIX'?'bg-cyan-800 border-cyan-400':'border-neutral-700'}`}><QrCode size={17} className="mx-auto mb-1"/>PIX</button>
+            {currency==='BRL'&&<button onClick={()=>void selectPayment('PIX')} className={`rounded-lg border p-2 text-xs font-bold ${method==='PIX'?'bg-cyan-800 border-cyan-400':'border-neutral-700'}`}><QrCode size={17} className="mx-auto mb-1"/>PIX</button>}
           </div>
           {method==='DINHEIRO'&&<label className="block mt-2 text-xs text-neutral-400">{t("Valor recebido")}<input value={tendered} onChange={e=>setTendered(e.target.value)} inputMode="decimal" placeholder={money(total)} className="mt-1 w-full h-9 rounded-lg border border-neutral-700 bg-[#10151b] px-3 text-white"/>{tendered&&<span className="block mt-1 text-emerald-400">{t("Troco:")+" "} {money(change)}</span>}</label>}
           <button disabled={busy||cart.length===0||!currentSession} onClick={()=>void finalize()} className="mt-3 w-full h-14 rounded-xl bg-amber-400 text-neutral-950 font-black text-sm disabled:bg-neutral-800 disabled:text-neutral-500 flex items-center justify-center gap-2"><CheckCircle2 size={18}/>{busy?t('PROCESSANDO...'):t('Finalizar Venda (F9)')}</button>

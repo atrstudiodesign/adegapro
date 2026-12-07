@@ -1,3 +1,4 @@
+import { formatOperatingMoney } from '../../i18n/marketMoney';
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, MonitorUp, ShoppingBasket } from 'lucide-react';
 import {
@@ -6,11 +7,6 @@ import {
   type CustomerDisplaySnapshot
 } from '../../services/desktopWindows';
 import { BrandLogo } from '../common/BrandLogo';
-
-const money = (value: number) => new Intl.NumberFormat('pt-BR', {
-  style: 'currency',
-  currency: 'BRL'
-}).format(Number(value || 0));
 
 export const CustomerDisplayView: React.FC = () => {
   const [initialSnapshot] = useState<CustomerDisplaySnapshot | null>(() => readCustomerDisplay());
@@ -34,6 +30,8 @@ export const CustomerDisplayView: React.FC = () => {
     };
   }, []);
 
+  // Old snapshots were always created in BRL, before this field existed.
+  const money=(value:number)=>formatOperatingMoney(Number(value||0),snapshot?.currency ?? 'BRL');
   const waiting = !online || !snapshot;
   const completed = !waiting && snapshot.status === 'COMPLETED';
 

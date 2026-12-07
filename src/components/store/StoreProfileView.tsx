@@ -1,3 +1,4 @@
+import { useOperatingMoney } from '../../i18n/OperatingMoney';
 import React,{useEffect,useRef,useState} from 'react';
 import { Building2, CheckCircle2, ExternalLink, Loader2, MapPin, Plus, Save, ShieldCheck, Store as StoreIcon, Upload } from 'lucide-react';
 import { db } from '../../services/db';
@@ -8,6 +9,7 @@ import { PageHeader,StatusBadge } from '../ui/ProUi';
 import { adegaPrompt } from '../ui/AdegaDialog';
 
 export const StoreProfileView:React.FC<{appMode?:AppMode}>=({appMode='DEMO'})=>{
+  const { currency, currencyLabel, formatMoney: money } = useOperatingMoney();
   const[store,setStore]=useState<Store>(db.getStore());
   const[stores,setStores]=useState<Store[]>([]);
   const[overview,setOverview]=useState<any[]>([]);
@@ -78,10 +80,10 @@ export const StoreProfileView:React.FC<{appMode?:AppMode}>=({appMode='DEMO'})=>{
         {overview.map((item:any)=><div key={item.store.id} className={`p-4 rounded-2xl border ${item.active?'border-amber-500/40 bg-amber-500/5':'border-neutral-800 bg-neutral-900'}`}>
           <div className="flex items-start justify-between gap-3"><div><div className="text-[10px] uppercase tracking-wider text-neutral-500">{item.active?'Loja ativa':'Outra unidade'}</div><div className="font-black text-white mt-1">{item.store.tradeName||item.store.name}</div></div><StatusBadge tone={item.cashOpen?'success':'info'}>{item.cashOpen?'CAIXA ABERTO':'CAIXA FECHADO'}</StatusBadge></div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
-            <div className="p-2 rounded-xl bg-neutral-950 border border-neutral-800"><div className="text-[9px] text-neutral-500">Faturamento hoje</div><div className="text-xs font-black text-emerald-400 mt-1">{Number(item.revenue||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</div></div>
-            <div className="p-2 rounded-xl bg-neutral-950 border border-neutral-800"><div className="text-[9px] text-neutral-500">Entradas</div><div className="text-xs font-black text-emerald-400 mt-1">{Number(item.entries||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</div></div>
-            <div className="p-2 rounded-xl bg-neutral-950 border border-neutral-800"><div className="text-[9px] text-neutral-500">Saídas</div><div className="text-xs font-black text-rose-400 mt-1">{Number(item.exits||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</div></div>
-            <div className="p-2 rounded-xl bg-neutral-950 border border-neutral-800"><div className="text-[9px] text-neutral-500">Saldo</div><div className="text-xs font-black text-amber-400 mt-1">{Number(item.balance||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</div></div>
+            <div className="p-2 rounded-xl bg-neutral-950 border border-neutral-800"><div className="text-[9px] text-neutral-500">Faturamento hoje</div><div className="text-xs font-black text-emerald-400 mt-1">{money(item.revenue)}</div></div>
+            <div className="p-2 rounded-xl bg-neutral-950 border border-neutral-800"><div className="text-[9px] text-neutral-500">Entradas</div><div className="text-xs font-black text-emerald-400 mt-1">{money(item.entries)}</div></div>
+            <div className="p-2 rounded-xl bg-neutral-950 border border-neutral-800"><div className="text-[9px] text-neutral-500">Saídas</div><div className="text-xs font-black text-rose-400 mt-1">{money(item.exits)}</div></div>
+            <div className="p-2 rounded-xl bg-neutral-950 border border-neutral-800"><div className="text-[9px] text-neutral-500">Saldo</div><div className="text-xs font-black text-amber-400 mt-1">{money(item.balance)}</div></div>
           </div>
           {!item.active&&<button type="button" disabled={busy} onClick={()=>void switchStore(item.store.id)} className="mt-3 text-[10px] font-black text-amber-400">ABRIR ESTA LOJA →</button>}
         </div>)}

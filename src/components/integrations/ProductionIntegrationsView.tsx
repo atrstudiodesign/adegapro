@@ -1,3 +1,4 @@
+import { useOperatingMoney } from '../../i18n/OperatingMoney';
 import React,{useEffect,useMemo,useState} from 'react';
 import QRCode from 'qrcode';
 import { Cable, CheckCircle2, Clock3, CreditCard, RefreshCw, Save, ShieldCheck, Smartphone, Webhook, Zap, QrCode } from 'lucide-react';
@@ -25,6 +26,7 @@ const providers=[
 ];
 
 export const ProductionIntegrationsView:React.FC=()=>{
+ const {currency}=useOperatingMoney();
  const[pix,setPix]=useState<any>(null);const[pixQr,setPixQr]=useState('');const[configs,setConfigs]=useState<any[]>([]);const[provider,setProvider]=useState('CARD_TERMINAL');const[url,setUrl]=useState('');const[events,setEvents]=useState('payment.approved,payment.failed,receipt.ready');const[authMode,setAuthMode]=useState<'NONE'|'HMAC'|'BEARER'|'BASIC'>('HMAC');const[secretRef,setSecretRef]=useState('');const[enabled,setEnabled]=useState(false);const[busy,setBusy]=useState(false);const[message,setMessage]=useState('');const[error,setError]=useState('');
  const load=async()=>{setBusy(true);setError('');try{const [c,p]=await Promise.all([productionDb.getIntegrationWebhookConfigs(),productionDb.getPixConfig()]);setConfigs(c);setPix(p||{pix_key:'',pix_key_type:'OTHER',merchant_name:'',merchant_city:'',enabled:true});}catch(e:any){setError(e?.message||'Falha ao carregar webhooks.');}finally{setBusy(false);}};
  useEffect(()=>{void load();},[]);
@@ -33,6 +35,10 @@ export const ProductionIntegrationsView:React.FC=()=>{
  const selectProvider=(id:string)=>{setProvider(id);const cfg=configured.get(id);setUrl(cfg?.webhook_url||'');setEvents(Array.isArray(cfg?.event_types)?cfg.event_types.join(','):'payment.approved,payment.failed,receipt.ready');setAuthMode((cfg?.auth_mode||'HMAC') as any);setSecretRef(cfg?.secret_ref||'');setEnabled(Boolean(cfg?.enabled));};
  const savePix=async()=>{try{setBusy(true);setError('');const p=await productionDb.savePixConfig({pixKey:pix.pix_key,pixKeyType:pix.pix_key_type,merchantName:pix.merchant_name,merchantCity:pix.merchant_city,enabled:pix.enabled});setPix(p);setPixQr(await QRCode.toDataURL(p.pix_key,{width:280,margin:2}));setMessage('PIX salvo e sincronizado com o PDV.');}catch(e:any){setError(e?.message||'Falha ao salvar PIX.')}finally{setBusy(false)}};
  useEffect(()=>{if(pix?.pix_key)QRCode.toDataURL(pix.pix_key,{width:280,margin:2}).then(setPixQr).catch(()=>setPixQr(''));},[pix?.pix_key]);
+ if(currency!=='BRL') return <div className="flex-1 p-4 space-y-4">
+  <PageHeader eyebrow={currency} title="Integrações" description="Nenhum provedor de pagamento ou fiscal homologado nesta moeda."/>
+  <EmptyState title="Registro manual no PDV" description="Registre dinheiro, crédito e débito pagos externamente. PIX, NFC-e e integrações automáticas não são habilitados fora de BRL."/>
+ </div>;
  return <div className="flex-1 p-3 sm:p-4 lg:p-6 overflow-y-auto space-y-5">
   <PageHeader eyebrow="Ecossistema conectado" title="Integrações" description="Conectores, webhooks e estados de homologação da loja ativa. Nenhum provedor é exibido como conectado sem configuração real." actions={<button disabled={busy} onClick={()=>void load()} className="px-3 py-2 rounded-xl border border-neutral-700 text-xs text-neutral-300 flex items-center gap-2"><RefreshCw size={14}/>{busy?'Atualizando...':'Atualizar'}</button>}/>
   {error&&<div className="p-3 rounded-xl border border-rose-800 bg-rose-950/40 text-rose-300 text-xs">{error}</div>}{message&&<div className="p-3 rounded-xl border border-emerald-800 bg-emerald-950/40 text-emerald-300 text-xs flex items-center gap-2"><CheckCircle2 size={14}/>{message}</div>}

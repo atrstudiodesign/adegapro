@@ -1,3 +1,4 @@
+import { useOperatingMoney } from '../../i18n/OperatingMoney';
 import { useLanguage } from '../../i18n/Language';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Boxes, RefreshCw, SlidersHorizontal, AlertTriangle, TrendingUp } from 'lucide-react';
@@ -5,9 +6,9 @@ import { productionDb } from '../../services/productionDb';
 import type { Product, Store } from '../../types';
 import { EmptyState, MetricCard, PageHeader, StatusBadge } from '../ui/ProUi';
 
-const money = (value:number) => 'R$ ' + value.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 
 export const ProductionStockView:React.FC=()=>{
+  const { currency, currencyLabel, formatMoney: money } = useOperatingMoney();
   const {t}=useLanguage();
  const [products,setProducts]=useState<Product[]>([]);
  const[moves,setMoves]=useState<any[]>([]);

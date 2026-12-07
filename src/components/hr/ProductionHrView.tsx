@@ -1,3 +1,4 @@
+import { useOperatingMoney } from '../../i18n/OperatingMoney';
 import React,{useEffect,useMemo,useState} from 'react';
 import {
   BriefcaseBusiness,CalendarDays,CheckCircle2,Clock3,DollarSign,FileText,
@@ -7,7 +8,6 @@ import { productionDb } from '../../services/productionDb';
 import { MetricCard,PageHeader,StatusBadge } from '../ui/ProUi';
 
 type Tab='EMPLOYEES'|'PAYROLL'|'AGENDA'|'ATTENDANCE'|'WITHDRAWALS'|'POLICIES';
-const money=(v:any)=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v||0));
 const date=(v:any)=>v?new Date(String(v)+'T12:00:00').toLocaleDateString('pt-BR'):'—';
 
 const emptyEmployee={id:'',operator_id:'',full_name:'',cpf:'',admission_date:'',role_title:'',employment_model:'OUTRO',payment_frequency:'MENSAL',base_amount:'',phone:'',address:'',active:true,notes:''};
@@ -16,6 +16,7 @@ const emptyPolicy={id:'',title:'',description:'',active:true};
 const emptyAgenda={id:'',employee_id:'',title:'',description:'',event_type:'LEMBRETE',priority:'NORMAL',due_at:'',alert_at:'',status:'PENDENTE'};
 
 export const ProductionHrView:React.FC=()=>{
+  const { currency, currencyLabel, formatMoney: money } = useOperatingMoney();
   const[data,setData]=useState<any>({employees:[],payroll:[],policies:[],metrics:{}});
   const[tab,setTab]=useState<Tab>('EMPLOYEES');
   const[busy,setBusy]=useState(false);
@@ -366,10 +367,11 @@ export const ProductionHrView:React.FC=()=>{
 
 const Field=({label,children}:{label:string;children:React.ReactNode})=><label className="block"><span className="block text-[10px] text-neutral-500 mb-1">{label}</span>{children}</label>;
 const Input=({value,onChange,type='text',inputMode}:{value:any;onChange:(v:string)=>void;type?:string;inputMode?:any})=><input className="input" type={type} inputMode={inputMode} value={value??''} onChange={e=>onChange(e.target.value)}/>;
-const Line=({label,value}:{label:string;value:number})=><div className="flex justify-between"><span>{label}</span><span>{money(value)}</span></div>;
-const PayrollRow=({code,label,credit=0,debit=0}:{code:string;label:string;credit?:number;debit?:number})=><div className="grid grid-cols-[64px_1fr_105px_105px] border-b border-black"><div className="p-1.5 border-r border-black">{code}</div><div className="p-1.5 border-r border-black">{label}</div><div className="p-1.5 border-r border-black text-right">{Number(credit||0)?money(credit):''}</div><div className="p-1.5 text-right">{Number(debit||0)?money(debit):''}</div></div>;
+const Line=({label,value}:{label:string;value:number})=>{ const {formatMoney:money}=useOperatingMoney(); return <div className="flex justify-between"><span>{label}</span><span>{money(value)}</span></div>; };
+const PayrollRow=({code,label,credit=0,debit=0}:{code:string;label:string;credit?:number;debit?:number})=>{const {formatMoney:money}=useOperatingMoney(); return <div className="grid grid-cols-[64px_1fr_105px_105px] border-b border-black"><div className="p-1.5 border-r border-black">{code}</div><div className="p-1.5 border-r border-black">{label}</div><div className="p-1.5 border-r border-black text-right">{Number(credit||0)?money(credit):''}</div><div className="p-1.5 text-right">{Number(debit||0)?money(debit):''}</div></div>;};
 
 const PayslipCopy=({payroll,employee,store}:{payroll:any;employee:any;store:any})=>{
+  const {formatMoney:money}=useOperatingMoney();
   const gross=Number(payroll.base_amount||0)+Number(payroll.overtime_amount||0);
   const deductions=Number(payroll.advances||0)+Number(payroll.discounts||0);
   return <section className="border border-black text-[9px] break-inside-avoid bg-white">

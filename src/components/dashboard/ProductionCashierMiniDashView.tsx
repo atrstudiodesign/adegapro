@@ -1,9 +1,11 @@
+import { useOperatingMoney } from '../../i18n/OperatingMoney';
 import React,{useEffect,useMemo,useState} from 'react';
 import { Package, RefreshCw, ShoppingCart, TrendingUp, Wallet, Users, ArrowRight } from 'lucide-react';
 import { productionDb } from '../../services/productionDb';
 import { EmptyState, MetricCard, PageHeader, ProductThumb, StatusBadge } from '../ui/ProUi';
 
 export const ProductionCashierMiniDashView:React.FC<{onNavigate:(tab:string)=>void}>=({onNavigate})=>{
+  const {formatMoney}=useOperatingMoney();
   const[sales,setSales]=useState<any[]>([]);
   const[session,setSession]=useState<any>(null);
   const[products,setProducts]=useState<any[]>([]);
@@ -64,8 +66,8 @@ export const ProductionCashierMiniDashView:React.FC<{onNavigate:(tab:string)=>vo
 
     <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
       <MetricCard label="Vendas hoje" value={m.count} icon={ShoppingCart} onClick={()=>onNavigate('sales')}/>
-      <MetricCard label="Faturamento" value={'R$ '+m.total.toLocaleString('pt-BR',{minimumFractionDigits:2})} icon={TrendingUp} tone="emerald" onClick={()=>onNavigate('sales')}/>
-      <MetricCard label="Saldo caixa" value={session?'R$ '+Number(session.expectedCashInRegister||0).toLocaleString('pt-BR',{minimumFractionDigits:2}):'Fechado'} icon={Wallet} tone={session?'amber':'rose'} onClick={()=>onNavigate('cash')}/>
+      <MetricCard label="Faturamento" value={formatMoney(m.total)} icon={TrendingUp} tone="emerald" onClick={()=>onNavigate('sales')}/>
+      <MetricCard label="Saldo caixa" value={session?formatMoney(Number(session.expectedCashInRegister||0)):'Fechado'} icon={Wallet} tone={session?'amber':'rose'} onClick={()=>onNavigate('cash')}/>
       <MetricCard label="Clientes" value={customers.length} icon={Users} onClick={()=>onNavigate('customers')}/>
     </div>
 

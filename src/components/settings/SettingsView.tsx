@@ -1,3 +1,4 @@
+import { useOperatingMoney } from '../../i18n/OperatingMoney';
 import React,{useEffect,useState} from 'react';
 import { CheckCircle2, Download, Upload, Gift, Moon, Printer, Save, Settings, SlidersHorizontal, Sun, Users } from 'lucide-react';
 import { db } from '../../services/db';
@@ -9,6 +10,7 @@ import type { Store } from '../../types';
 import { PageHeader,StatusBadge } from '../ui/ProUi';
 
 export const SettingsView:React.FC<{appMode?:AppMode}>=({appMode='DEMO'})=>{
+  const {currency}=useOperatingMoney();
   const[store,setStore]=useState<Store>(db.getStore());
   const[busy,setBusy]=useState(appMode==='PRODUCTION');
   const[feedback,setFeedback]=useState('');
@@ -112,6 +114,7 @@ export const SettingsView:React.FC<{appMode?:AppMode}>=({appMode='DEMO'})=>{
         <div className="flex gap-2 mt-4"><button type="button" onClick={()=>applyTheme('dark')} className={theme==='dark'?'btn-primary':'btn-secondary'}><Moon size={14} className="mr-2"/>Dark</button><button type="button" onClick={()=>applyTheme('light')} className={theme==='light'?'btn-primary':'btn-secondary'}><Sun size={14} className="mr-2"/>Claro</button></div>
       </section>
 
+      {appMode==='PRODUCTION'&&<section aria-label="Moeda operacional" className="p-4 rounded-2xl bg-neutral-900 border border-neutral-800"><h2 className="font-bold">Moeda da operação: <strong>{currency}</strong></h2><p className="text-xs text-neutral-400">A moeda é fixa para a empresa e suas lojas. O idioma e as cotações não alteram preços nem vendas registradas.</p></section>}
       {appMode==='PRODUCTION'&&<section className="p-5 rounded-2xl bg-neutral-900 border border-neutral-800"><div className="flex items-center gap-2"><Users size={18} className="text-amber-400"/><h2 className="font-black text-white">Indique um cliente</h2></div><p className="text-xs text-neutral-500 mt-1">Exclusivo para clientes ativos. A indicação entra automaticamente no ATR Control para acompanhamento e benefício.</p><div className="grid md:grid-cols-3 gap-3 mt-4"><Field label="Nome"><input className="input" value={referral.name} onChange={e=>setReferral({...referral,name:e.target.value})} placeholder="Nome do indicado"/></Field><Field label="WhatsApp"><input className="input" value={referral.phone} onChange={e=>setReferral({...referral,phone:e.target.value})} placeholder="(11) 99999-9999"/></Field><Field label="E-mail (opcional)"><input className="input" type="email" value={referral.email} onChange={e=>setReferral({...referral,email:e.target.value})}/></Field></div><div className="flex items-center justify-between gap-3 mt-4"><div className="text-xs text-neutral-400"><Gift size={14} className="inline mr-1 text-amber-400"/>Saldo: <b className="text-white">{Number(referralData?.account?.cashback_points||0)} pts</b> · R$ {Number(referralData?.account?.cashback_balance||0).toFixed(2).replace('.',',')} · {referralData?.referrals?.length||0} indicação(ões)</div><button type="button" disabled={referralBusy||!referral.name.trim()||!referral.phone.trim()} onClick={sendReferral} className="btn-primary">{referralBusy?'Enviando...':'Enviar indicação'}</button></div>{referralData?.referrals?.length>0&&<div className="mt-4 border-t border-neutral-800 pt-3 space-y-2">{referralData.referrals.slice(0,5).map((r:any)=><div key={r.id} className="flex justify-between gap-3 text-xs"><span className="text-neutral-300">{r.lead_name} · {r.lead_phone}</span><StatusBadge tone={r.status==='CONVERTED'?'success':r.status==='CANCELLED'?'danger':'warning'}>{r.status}</StatusBadge></div>)}</div>}</section>}
 
       {appMode==='PRODUCTION'&&<section className="p-5 rounded-2xl bg-neutral-900 border border-neutral-800 space-y-3">

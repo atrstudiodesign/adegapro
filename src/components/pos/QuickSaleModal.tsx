@@ -1,3 +1,4 @@
+import { useOperatingMoney } from '../../i18n/OperatingMoney';
 import { useLanguage } from '../../i18n/Language';
 import React, { useState, useEffect, useRef } from 'react';
 import { Product } from '../../types';
@@ -41,6 +42,7 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
   currentCartCount,
   currentCartTotal
 }) => {
+  const { currency, currencyLabel, formatMoney: money } = useOperatingMoney();
   const {t}=useLanguage();
   const [codeInput, setCodeInput] = useState('');
   const [quantity, setQuantity] = useState(1);
@@ -411,10 +413,10 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
               <div className="flex items-center gap-4 justify-between sm:justify-end">
                 <div className="text-right">
                   <div className="text-[10px] text-neutral-400 font-mono">
-                    {quantity}x R$ {matchedProduct.salePrice.toFixed(2)}
+                    {quantity}x {currencyLabel} {matchedProduct.salePrice.toFixed(2)}
                   </div>
                   <div className="text-xl font-black font-mono text-amber-400">
-                    R$ {(matchedProduct.salePrice * quantity).toFixed(2)}
+                    {currencyLabel} {(matchedProduct.salePrice * quantity).toFixed(2)}
                   </div>
                 </div>
 
@@ -477,7 +479,7 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
                     {p.name}
                   </div>
                   <div className="flex items-center justify-between mt-2 text-[11px] font-mono">
-                    <span className="text-amber-400 font-bold">R$ {p.salePrice.toFixed(2)}</span>
+                    <span className="text-amber-400 font-bold">{currencyLabel} {p.salePrice.toFixed(2)}</span>
                     <span className="text-[10px] text-neutral-500">{p.currentStock} un</span>
                   </div>
                 </button>
@@ -508,7 +510,7 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
                     </div>
                     <div className="flex items-center gap-3 font-mono">
                       <span className="text-amber-400 font-bold">
-                        R$ {(scan.product.salePrice * scan.qty).toFixed(2)}
+                        {currencyLabel} {(scan.product.salePrice * scan.qty).toFixed(2)}
                       </span>
                       <span className="text-[10px] text-neutral-500">{scan.timestamp}</span>
                     </div>
@@ -529,7 +531,7 @@ export const QuickSaleModal: React.FC<QuickSaleModalProps> = ({
               <div className="text-[10px] text-neutral-400 uppercase font-bold">{t("Carrinho Atual")}</div>
               <div className="text-sm font-black font-mono text-white">
                 {currentCartCount} {currentCartCount === 1 ? t("item") : t("itens")} ·{' '}
-                <span className="text-amber-400">R$ {currentCartTotal.toFixed(2)}</span>
+                <span className="text-amber-400">{currencyLabel} {currentCartTotal.toFixed(2)}</span>
               </div>
             </div>
           </div>
