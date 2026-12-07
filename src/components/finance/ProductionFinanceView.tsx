@@ -1,3 +1,4 @@
+import { useOperatingMoney } from '../../i18n/OperatingMoney';
 import { useLanguage } from '../../i18n/Language';
 import React,{useEffect,useMemo,useState} from 'react';
 import {
@@ -7,10 +8,10 @@ import {
 import { productionDb } from '../../services/productionDb';
 import { EmptyState,MetricCard,PageHeader,StatusBadge } from '../ui/ProUi';
 
-const money=(v:any)=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const isHrRow=(r:any)=>r?.category==='RH'||r?.source==='RH'||r?.source==='RH_MANUAL';
 
 export const ProductionFinanceView:React.FC=()=>{
+  const { currency, currencyLabel, formatMoney: money } = useOperatingMoney();
   const {t}=useLanguage();
   const[rows,setRows]=useState<any[]>([]);const[cashHistory,setCashHistory]=useState<any[]>([]);const[fromDate,setFromDate]=useState('');const[toDate,setToDate]=useState('');
   const[payables,setPayables]=useState<any[]>([]);
@@ -93,7 +94,7 @@ export const ProductionFinanceView:React.FC=()=>{
   const changeFilters=()=>{setPage(1);setExpandedGroups([]);};
   const toggleGroup=(key:string)=>setExpandedGroups(prev=>prev.includes(key)?prev.filter(x=>x!==key):[...prev,key]);
   const exportCsv=()=>{
-    const cells=[['Data','Usuario','Descricao','Origem','Tipo','Valor'],...filteredRows.map(r=>[new Date(r.created_at).toLocaleString('pt-BR'),r.operator_name||'Sistema',r.description||'',r.source||'',r.transaction_type||'',Number(r.amount||0).toFixed(2).replace('.',',')])];
+    const cells=[['Data','Usuario','Descricao','Origem','Tipo','Valor','Moeda'],...filteredRows.map(r=>[new Date(r.created_at).toLocaleString('pt-BR'),r.operator_name||'Sistema',r.description||'',r.source||'',r.transaction_type||'',Number(r.amount||0).toFixed(2).replace('.',','),currency])];
     const csv='\uFEFF'+cells.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
     const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
     const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='adega-extrato-financeiro.csv';link.click();URL.revokeObjectURL(url);

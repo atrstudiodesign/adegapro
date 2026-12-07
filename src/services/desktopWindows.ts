@@ -1,3 +1,4 @@
+import { isOperatingCurrency, type OperatingCurrency } from '../i18n/marketMoney';
 export const DESKTOP_MODULES = [
   'dashboard',
   'pos',
@@ -17,6 +18,7 @@ export const DESKTOP_MODULES = [
 export type DesktopModule = typeof DESKTOP_MODULES[number];
 
 export type CustomerDisplaySnapshot = {
+  currency?: OperatingCurrency;
   storeName: string;
   storeLogoUrl?: string;
   items: Array<{
@@ -72,6 +74,7 @@ const isSnapshot = (value: unknown): value is CustomerDisplaySnapshot => {
   if (!value || typeof value !== 'object') return false;
   const snapshot = value as CustomerDisplaySnapshot;
   return typeof snapshot.storeName === 'string'
+    && (snapshot.currency === undefined || isOperatingCurrency(snapshot.currency))
     && Array.isArray(snapshot.items)
     && Number.isFinite(snapshot.total)
     && Number.isFinite(snapshot.updatedAt)

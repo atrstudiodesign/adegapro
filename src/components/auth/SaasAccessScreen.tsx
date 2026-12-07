@@ -1,3 +1,4 @@
+import { isOperatingCurrency, type OperatingCurrency } from '../../i18n/marketMoney';
 import { LandingBanner } from '../landing/LandingBanner';
 import { canDisplayBanner, readBanner } from '../landing/banner-config';
 import { LanguagePicker, useLanguage } from '../../i18n/Language';
@@ -42,6 +43,7 @@ type RegisterForm = {
   legalName: string;
   tradeName: string;
   cnpj: string;
+  operatingCurrency: OperatingCurrency;
   whatsapp: string;
   city: string;
   state: string;
@@ -50,7 +52,7 @@ type RegisterForm = {
 
 const emptyRegister: RegisterForm = {
   ownerName: '', email: '', phone: '', password: '', confirmPassword: '',
-  legalName: '', tradeName: '', cnpj: '', whatsapp: '', city: '', state: '', accepted: false
+  legalName: '', tradeName: '', cnpj: '', operatingCurrency:'BRL', whatsapp: '', city: '', state: '', accepted: false
 };
 
 export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAuthenticated, initialView = 'LANDING' }) => {
@@ -74,6 +76,14 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
   const [register, setRegister] = useState<RegisterForm>(emptyRegister);
+  const [currencies, setCurrencies] = useState<OperatingCurrency[]>(['BRL']);
+  useEffect(() => {
+    let alive = true;
+    if (view === 'REGISTER') void supabase.rpc('get_supported_operating_currencies').then(({data,error}) => {
+      if (alive && !error && Array.isArray(data)) setCurrencies(data.filter(isOperatingCurrency));
+    });
+    return () => { alive = false; };
+  }, [view]);
   const [campaignChoice, setCampaignChoice] = useState<CampaignChoice>('STANDARD');
   const [campaignAccepted, setCampaignAccepted] = useState(false);
   const [showCampaignPopup, setShowCampaignPopup] = useState(false);
@@ -218,6 +228,9 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
       setMessage({type:'error', text:'É necessário aceitar os termos para criar a conta.'}); return;
     }
 
+    if (register.operatingCurrency !== 'BRL' && (campaignChoice === 'MONTHLY' || campaignChoice === 'PERSONALIZED')) {
+      setMessage({type:'error', text:'A promoção anunciada em reais está disponível apenas para operações em BRL. Volte ao cadastro padrão ou selecione o teste.'}); return;
+    }
     if ((campaignChoice === 'MONTHLY' || campaignChoice === 'PERSONALIZED') && campaignIsOpen() && !campaignAccepted) {
       setMessage({type:'error', text:'Leia e aceite as condições da campanha selecionada.'}); return;
     }
@@ -251,7 +264,8 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
       const onboarding = {
         legal_name: register.legalName.trim(),
         trade_name: register.tradeName.trim(),
-        cnpj: register.cnpj.trim(),
+        cnpj: register.operatingCurrency === 'BRL' ? register.cnpj.trim() : '',
+        operating_currency: register.operatingCurrency,
         phone: register.phone.trim(),
         whatsapp: register.whatsapp.trim(),
         email: register.email.trim(),
@@ -767,10 +781,18 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
               <section><h2 className="text-xs font-black text-amber-400 uppercase tracking-wider mb-3">Dados da adega</h2><div className="grid sm:grid-cols-2 gap-3">
                 <Field icon={Store} label="Razão social *" value={register.legalName} onChange={v=>setRegister({...register,legalName:v})}/>
                 <Field icon={Store} label="Nome fantasia *" value={register.tradeName} onChange={v=>setRegister({...register,tradeName:v})}/>
-                <Field label="CNPJ" value={register.cnpj} onChange={v=>setRegister({...register,cnpj:v})}/>
+                <label className="block text-xs text-neutral-300 space-y-1">
+                  <span>{t('Moeda da operação')}</span>
+                  <select className="w-full min-h-11 rounded-lg bg-neutral-950 border border-neutral-700 p-2" value={register.operatingCurrency}
+                    onChange={event => { const next = event.target.value; if (isOperatingCurrency(next)) setRegister({...register, operatingCurrency: next}); }}>
+                    {currencies.map(currency => <option key={currency} value={currency}>{currency} · {t({ BRL:'Real brasileiro', EUR:'Euro', USD:'Dólar americano' }[currency])}</option>)}
+                  </select>
+                  <small className="block text-neutral-400">{t('A moeda vale para todas as lojas da empresa e não muda após o cadastro.')}</small>
+                </label>
+                {register.operatingCurrency === 'BRL' && <Field label="CNPJ" value={register.cnpj} onChange={v=>setRegister({...register,cnpj:v})}/>}
                 <Field icon={Phone} label="WhatsApp da loja" value={register.whatsapp} onChange={v=>setRegister({...register,whatsapp:v})}/>
                 <Field label="Cidade" value={register.city} onChange={v=>setRegister({...register,city:v})}/>
-                <Field label="UF" value={register.state} onChange={v=>setRegister({...register,state:v.toUpperCase().slice(0,2)})}/>
+                <Field label={register.operatingCurrency==='BRL'?'UF':'Região / estado'} value={register.state} onChange={v=>setRegister({...register,state:register.operatingCurrency==='BRL'?v.toUpperCase().slice(0,2):v})}/>
               </div></section>
               <div className="p-3.5 rounded-xl bg-neutral-950/60 border border-neutral-800 text-xs text-neutral-400 space-y-3">
                 <label className="flex items-start gap-3">

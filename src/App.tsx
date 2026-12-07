@@ -1,3 +1,5 @@
+import { OperatingMoneyProvider } from './i18n/OperatingMoney';
+import type { OperatingCurrency } from './i18n/marketMoney';
 import React, { useState, useEffect } from 'react';
 import { initializeOfflineJournal } from './services/initializeOfflineJournal';
 import { db } from './services/db';
@@ -83,6 +85,33 @@ export default function App() {
   const [appMode, setCurrentAppMode] = useState<AppMode>(() => getAppMode());
   const [saasReady, setSaasReady] = useState(false);
   const [saasAuthenticated, setSaasAuthenticated] = useState(false);
+  const [operatingContext, setOperatingContext] = useState<{storeId: string; currency: OperatingCurrency} | null>(null);
+  const [operatingCurrencyError, setOperatingCurrencyError] = useState(false);
+  const [operatingReload, retryOperatingCurrency] = useState(0);
+  useEffect(() => {
+    if (!saasAuthenticated || appMode !== 'PRODUCTION') { setOperatingContext(null); return; }
+    let generation = 0;
+    const load = () => {
+      const id = ++generation;
+      setOperatingContext(null);
+      setOperatingCurrencyError(false);
+      void productionDb.getOperatingCurrency()
+        .then(result => { if (id === generation) setOperatingContext(result); })
+        .catch(() => { if (id === generation) setOperatingCurrencyError(true); });
+    };
+    const changeStore = () => {
+      setCurrentSession(undefined);
+      setIsLocked(true);
+      load();
+    };
+    load();
+    window.addEventListener('adega-pro-store-change', changeStore);
+    return () => {
+      generation++;
+      window.removeEventListener('adega-pro-store-change', changeStore);
+    };
+  }, [saasAuthenticated, appMode, operatingReload]);
+
   const [passwordRecovery, setPasswordRecovery] = useState(() => {
     const typeInQuery = new URLSearchParams(window.location.search).get('type');
     const typeInHash = new URLSearchParams(window.location.hash.replace(/^#/, '')).get('type');
@@ -373,7 +402,17 @@ export default function App() {
     );
   }
 
+  if (appMode === 'PRODUCTION' && !operatingContext) {
+    return <main role="status" className="min-h-screen grid place-items-center bg-neutral-950 text-white p-6">
+      <div className="space-y-3">
+        <p>{operatingCurrencyError ? 'Não foi possível confirmar a moeda da loja. Nenhum valor será exibido até conferir.' : 'Verificando a moeda da loja…'}</p>
+        {operatingCurrencyError && <button type="button" className="btn-primary" onClick={() => retryOperatingCurrency(n => n + 1)}>Tentar novamente</button>}
+      </div>
+    </main>;
+  }
+
   return (
+    <OperatingMoneyProvider key={appMode === 'PRODUCTION' ? operatingContext?.storeId : 'demo'} currency={appMode === 'PRODUCTION' ? operatingContext?.currency ?? 'BRL' : 'BRL'}>
     <div className="ap-premium-shell min-h-screen bg-neutral-950 flex flex-col font-sans text-neutral-100 antialiased selection:bg-amber-500 selection:text-neutral-950 relative">
       {appMode === 'DEMO' && (
         <div className="bg-violet-600 text-white text-[11px] font-black tracking-[0.18em] uppercase text-center py-1.5 border-b border-violet-400/30">
@@ -556,5 +595,6 @@ export default function App() {
         </nav>
       </div>
     </div>
+    </OperatingMoneyProvider>
   );
 }

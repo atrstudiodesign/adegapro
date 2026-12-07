@@ -1,3 +1,4 @@
+import { useOperatingMoney } from '../../i18n/OperatingMoney';
 import React, { useState, useEffect, useMemo } from 'react';
 import { SaleItem, Product } from '../../types';
 import { soundService } from '../../services/soundService';
@@ -49,6 +50,7 @@ export const VirtualNumpadModal: React.FC<VirtualNumpadModalProps> = ({
   onUpdateUnitPrice,
   onFastAddToCart
 }) => {
+  const { currency, currencyLabel, formatMoney: money } = useOperatingMoney();
   const [activeMode, setActiveMode] = useState<NumpadMode>(initialMode);
   const [inputValue, setInputValue] = useState<string>('');
   const [selectedReason, setSelectedReason] = useState<string>(PRESET_REASONS[0]);
@@ -382,7 +384,7 @@ export const VirtualNumpadModal: React.FC<VirtualNumpadModalProps> = ({
               {activeMode === 'QUANTITY'
                 ? 'Quantidade Desejada:'
                 : activeMode === 'PRICE_OVERRIDE'
-                ? 'Novo Preço Unitário (R$):'
+                ? ("Novo Preço Unitário (R$):".replace('R$', currencyLabel))
                 : 'Expressão de Balcão:'}
             </span>
 
@@ -390,7 +392,7 @@ export const VirtualNumpadModal: React.FC<VirtualNumpadModalProps> = ({
               <span className="font-mono text-[11px] text-neutral-400">
                 {activeMode === 'QUANTITY'
                   ? `Estoque Disponível: ${linkedProduct?.currentStock ?? 'N/D'} un`
-                  : `Preço Original: R$ ${originalPrice.toFixed(2)}`}
+                  : `Preço Original: ${currencyLabel} ${originalPrice.toFixed(2)}`}
               </span>
             )}
           </div>
@@ -399,7 +401,7 @@ export const VirtualNumpadModal: React.FC<VirtualNumpadModalProps> = ({
           <div className="flex items-center justify-between bg-neutral-900/90 border border-neutral-700/80 rounded-2xl px-5 py-3 shadow-inner">
             <div className="flex items-baseline gap-2">
               {activeMode === 'PRICE_OVERRIDE' && (
-                <span className="text-2xl font-black text-amber-500 font-mono">R$</span>
+                <span className="text-2xl font-black text-amber-500 font-mono">{currencyLabel}</span>
               )}
               <span className="text-4xl sm:text-5xl font-black font-mono tracking-tight text-white tabular-nums">
                 {inputValue || '0'}
@@ -436,11 +438,11 @@ export const VirtualNumpadModal: React.FC<VirtualNumpadModalProps> = ({
               <div className="text-xs text-neutral-300 flex items-center gap-1.5 font-medium">
                 <span className="text-neutral-500">Novo Subtotal do Item:</span>
                 <span className="font-mono font-bold text-amber-400 text-sm">
-                  R$ {projectedSubtotal.toFixed(2)}
+                  {currencyLabel} {projectedSubtotal.toFixed(2)}
                 </span>
                 {activeMode === 'PRICE_OVERRIDE' && priceDifference > 0 && (
                   <span className="text-[11px] text-emerald-400 font-mono font-semibold">
-                    (-R$ {priceDifference.toFixed(2)} · {percentDifference.toFixed(1)}% desc)
+                    (-{currencyLabel} {priceDifference.toFixed(2)} · {percentDifference.toFixed(1)}% desc)
                   </span>
                 )}
               </div>
@@ -463,7 +465,7 @@ export const VirtualNumpadModal: React.FC<VirtualNumpadModalProps> = ({
             <div className="p-2.5 rounded-xl bg-rose-950/70 border border-rose-600/80 text-rose-300 text-xs flex items-center gap-2 animate-pulse">
               <ShieldAlert size={16} className="text-rose-400 shrink-0" />
               <span>
-                <strong>Atenção:</strong> O valor digitado (R$ {currentNumericValue.toFixed(2)}) é inferior ao custo do produto (R$ {costPrice.toFixed(2)}). A venda gerará margem negativa.
+                <strong>Atenção:</strong> O valor digitado ({currencyLabel} {currentNumericValue.toFixed(2)}) é inferior ao custo do produto ({currencyLabel} {costPrice.toFixed(2)}). A venda gerará margem negativa.
               </span>
             </div>
           )}

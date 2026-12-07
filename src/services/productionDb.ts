@@ -1,3 +1,4 @@
+import { isOperatingCurrency } from '../i18n/marketMoney';
 import { supabase } from './supabase';
 import type { Category, Customer, Product, Store, Supplier, CashRegister, CashSession, CashMovement } from '../types';
 
@@ -29,6 +30,18 @@ async function getContext(): Promise<ProductionContext> {
   const chosen = access.find((x:any)=>x.store_id===selected) || access[0];
   if (typeof window !== 'undefined' && chosen?.store_id) localStorage.setItem(ACTIVE_STORE_KEY,chosen.store_id);
   return { userId, tenantId: chosen.tenant_id, storeId: chosen.store_id };
+}
+
+async function getOperatingCurrency() {
+  const { storeId } = await getContext();
+  const { data, error } = await supabase.rpc('get_my_operating_currency', { p_store_id: storeId });
+  if (error) {
+    // The old database has no non-BRL accounts. Keep BRL until the feature migration is installed.
+    if (error.code === 'PGRST202' || error.code === '42883') return { storeId, currency: 'BRL' as const };
+    throw error;
+  }
+  if (!isOperatingCurrency(data)) throw new Error('Moeda da operação inválida.');
+  return { storeId, currency: data };
 }
 
 async function getAccessibleStores(): Promise<Store[]> {
@@ -1482,6 +1495,7 @@ async function getMySubscriptionStatus(){
 
 export const productionDb = {
   getContext,
+  getOperatingCurrency,
   getAccessibleStores,
   selectStore,
   createStore,

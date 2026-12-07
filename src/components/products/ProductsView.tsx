@@ -1,3 +1,4 @@
+import { useOperatingMoney } from '../../i18n/OperatingMoney';
 import { useLanguage } from '../../i18n/Language';
 import React, { useEffect, useState } from 'react';
 import { db } from '../../services/db';
@@ -31,6 +32,7 @@ import {
 interface ProductsViewProps { appMode?: AppMode; }
 
 export const ProductsView: React.FC<ProductsViewProps> = ({ appMode = 'DEMO' }) => {
+  const { currency, currencyLabel, formatMoney: money } = useOperatingMoney();
   const {t}=useLanguage();
   const [products, setProducts] = useState<Product[]>(appMode === 'DEMO' ? db.getProducts() : []);
   const [categories, setCategories] = useState<Category[]>(appMode === 'DEMO' ? db.getCategories() : []);
@@ -197,7 +199,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ appMode = 'DEMO' }) 
   };
 
   const exportCSV = () => {
-    const headers = ['ID', 'Nome', 'SKU', 'Codigo_Barras', 'Categoria', 'Marca', 'Apresentacao', 'Preco_Custo', 'Preco_Venda', 'Margem_Pct', 'Estoque_Atual', 'Estoque_Minimo', 'Status'];
+    const headers = ['ID', 'Nome', 'SKU', 'Codigo_Barras', 'Categoria', 'Marca', 'Apresentacao', 'Preco_Custo', 'Preco_Venda', 'Margem_Pct', 'Estoque_Atual', 'Estoque_Minimo', 'Status', 'Moeda'];
     const rows = products.map(p => {
       const cat = categories.find(c => c.id === p.categoryId)?.name || p.categoryId;
       return [
@@ -213,7 +215,8 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ appMode = 'DEMO' }) 
         p.margin.toFixed(2),
         p.currentStock,
         p.minStock,
-        p.status
+        p.status,
+        currency
       ].join(';');
     });
 
@@ -358,7 +361,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ appMode = 'DEMO' }) 
                 <div className="text-[10px] text-neutral-500 truncate">{cat?.name || 'Geral'}{p.brand ? ` · ${p.brand}` : ''}{p.packageSize ? ` · ${p.packageSize}` : ''}</div>
                 <h3 className="mt-1 font-black text-sm text-white leading-tight line-clamp-2 min-h-[2.25rem]">{p.name}</h3>
                 <div className="mt-3 flex items-end justify-between gap-2">
-                  <div><div className="text-[9px] text-neutral-500">{t("Preço")}</div><div className="font-mono font-black text-amber-400 text-base">R$ {p.salePrice.toFixed(2)}</div></div>
+                  <div><div className="text-[9px] text-neutral-500">{t("Preço")}</div><div className="font-mono font-black text-amber-400 text-base">{currencyLabel} {p.salePrice.toFixed(2)}</div></div>
                   <div className="text-right"><div className="text-[9px] text-neutral-500">{t("Margem")}</div><div className="font-mono text-[11px] text-emerald-400">+{p.margin.toFixed(1)}%</div></div>
                 </div>
                 <div className="mt-3 pt-3 border-t border-neutral-800 flex items-center justify-between">
@@ -383,7 +386,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ appMode = 'DEMO' }) 
               <tbody className="divide-y divide-neutral-800">
                 {filteredProducts.map(p=>{const cat=categories.find(c=>c.id===p.categoryId);return <tr key={p.id} className="hover:bg-neutral-800/40">
                   <td className="p-3"><div className="flex items-center gap-3"><div className="w-12 h-12 rounded-xl bg-neutral-950 border border-neutral-800 overflow-hidden shrink-0">{p.imageUrl?<img src={p.imageUrl} alt="" className="w-full h-full object-contain p-1"/>:<Package className="m-3 text-neutral-700" size={20}/>}</div><div><div className="font-bold text-white">{p.name}</div><div className="text-[10px] text-neutral-500">{p.brand}{p.packageSize ? ` · ${p.packageSize}` : ''}</div></div></div></td>
-                  <td className="p-3 font-mono text-[10px] text-neutral-400">{p.barcode}<br/>{p.sku}</td><td className="p-3">{cat?.name||'Geral'}</td><td className="p-3 text-right font-mono">R$ {p.costPrice.toFixed(2)}</td><td className="p-3 text-right font-mono font-black text-amber-400">R$ {p.salePrice.toFixed(2)}</td><td className="p-3 text-right font-mono text-emerald-400">+{p.margin.toFixed(1)}%</td><td className="p-3 text-center font-mono">{p.currentStock} {p.unit}</td>
+                  <td className="p-3 font-mono text-[10px] text-neutral-400">{p.barcode}<br/>{p.sku}</td><td className="p-3">{cat?.name||'Geral'}</td><td className="p-3 text-right font-mono">{currencyLabel} {p.costPrice.toFixed(2)}</td><td className="p-3 text-right font-mono font-black text-amber-400">{currencyLabel} {p.salePrice.toFixed(2)}</td><td className="p-3 text-right font-mono text-emerald-400">+{p.margin.toFixed(1)}%</td><td className="p-3 text-center font-mono">{p.currentStock} {p.unit}</td>
                   <td className="p-3"><div className="flex justify-end gap-1"><button onClick={()=>handleEdit(p)} className="p-2 rounded-lg bg-neutral-800"><Edit2 size={13}/></button><button onClick={()=>handleDuplicate(p)} className="p-2 rounded-lg bg-neutral-800"><Copy size={13}/></button><button onClick={()=>void handleToggleStatus(p)} className="p-2 rounded-lg bg-neutral-800 text-amber-400"><Power size={13}/></button><button onClick={()=>void handleDelete(p)} className="p-2 rounded-lg bg-neutral-800 text-rose-400"><Trash2 size={13}/></button></div></td>
                 </tr>})}
               </tbody>
@@ -535,7 +538,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ appMode = 'DEMO' }) 
               {/* Prices & Margins */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-neutral-950 p-3.5 rounded-xl border border-neutral-800">
                 <div>
-                  <label className="text-xs text-neutral-400 block mb-1">Preço de Custo (R$)</label>
+                  <label className="text-xs text-neutral-400 block mb-1">Preço de Custo ({currencyLabel})</label>
                   <input
                     type="number"
                     step="0.01"
@@ -552,7 +555,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ appMode = 'DEMO' }) 
                 </div>
 
                 <div>
-                  <label className="text-xs text-neutral-400 block mb-1">Preço de Venda (R$) *</label>
+                  <label className="text-xs text-neutral-400 block mb-1">Preço de Venda ({currencyLabel}) *</label>
                   <input
                     required
                     type="number"

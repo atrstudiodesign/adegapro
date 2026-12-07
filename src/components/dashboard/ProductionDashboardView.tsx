@@ -1,14 +1,15 @@
 import { ExchangeRatesFeed } from './ExchangeRatesFeed';
+import { useOperatingMoney } from '../../i18n/OperatingMoney';
 import { useLanguage } from '../../i18n/Language';
 import React,{useEffect,useMemo,useState} from 'react';
 import { BarChart3, Boxes, CalendarClock, CreditCard, Database, ReceiptText, RefreshCw, ShoppingCart, TrendingUp, Users, Wallet } from 'lucide-react';
 import { productionDb } from '../../services/productionDb';
 import { EmptyState, MetricCard, PageHeader, ProductThumb, StatusBadge } from '../ui/ProUi';
 
-const money=(v:any)=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
-
 export const ProductionDashboardView:React.FC<{onNavigate:(tab:string)=>void}> = ({onNavigate}) => {
   const {t}=useLanguage();
+  const {formatMoney}=useOperatingMoney();
+  const money = (amount: unknown) => formatMoney(Number(amount || 0));
   const[products,setProducts]=useState<any[]>([]);
   const[customers,setCustomers]=useState<any[]>([]);
   const[sessions,setSessions]=useState<any[]>([]);

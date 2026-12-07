@@ -1,3 +1,4 @@
+import { useOperatingMoney } from '../../i18n/OperatingMoney';
 import React,{useEffect,useMemo,useState} from 'react';
 import { Archive, Layers, Pencil, Plus, Power, RefreshCw, RotateCcw, Save, X } from 'lucide-react';
 import { productionDb } from '../../services/productionDb';
@@ -9,6 +10,7 @@ type Item={productId:string;quantity:number};
 type Combo={id:string;name:string;price:number;originalPrice:number;items:Item[];active:boolean};
 
 export const ProductionCombosView:React.FC=()=>{
+  const { currency, currencyLabel, formatMoney: money } = useOperatingMoney();
   const[products,setProducts]=useState<P[]>([]);
   const[combos,setCombos]=useState<Combo[]>([]);
   const[busy,setBusy]=useState(true);
@@ -103,7 +105,7 @@ export const ProductionCombosView:React.FC=()=>{
         {visibleCombos.map(c=><article key={c.id} className="p-5 rounded-2xl bg-neutral-900 border border-neutral-800">
           <div className="flex justify-between gap-3">
             <div><h3 className="font-bold">{c.name}</h3><p className="text-[11px] text-neutral-500 mt-1">{c.items.length} componente(s)</p></div>
-            <div className="text-right"><span className="text-amber-400 font-mono font-black">R$ {c.price.toFixed(2)}</span><div className="mt-1"><StatusBadge tone={c.active?'success':'neutral'}>{c.active?'ATIVO':'INATIVO'}</StatusBadge></div></div>
+            <div className="text-right"><span className="text-amber-400 font-mono font-black">{currencyLabel} {c.price.toFixed(2)}</span><div className="mt-1"><StatusBadge tone={c.active?'success':'neutral'}>{c.active?'ATIVO':'INATIVO'}</StatusBadge></div></div>
           </div>
 
           <div className="mt-4 space-y-2">
@@ -111,7 +113,7 @@ export const ProductionCombosView:React.FC=()=>{
           </div>
 
           <div className="mt-4 pt-3 border-t border-neutral-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <span className="text-xs text-neutral-500">Avulso R$ {c.originalPrice.toFixed(2)}</span>
+            <span className="text-xs text-neutral-500">Avulso {currencyLabel} {c.originalPrice.toFixed(2)}</span>
             <div className="flex flex-wrap gap-2">
               <button onClick={()=>start(c)} className="px-3 py-1.5 rounded-lg bg-neutral-800 border border-neutral-700 text-xs font-bold flex items-center gap-1.5"><Pencil size={13}/>Editar</button>
               <button onClick={()=>void changeStatus(c,!c.active)} className={`px-3 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 ${c.active?'bg-amber-950/30 border-amber-800 text-amber-300':'bg-emerald-950/30 border-emerald-800 text-emerald-300'}`}>
@@ -139,7 +141,7 @@ export const ProductionCombosView:React.FC=()=>{
             </div>)}
           </div>
 
-          <div className="p-3 rounded-xl bg-neutral-950 border border-neutral-800 text-xs flex justify-between"><span>Preço avulso estimado</span><strong>R$ {original.toFixed(2)}</strong></div>
+          <div className="p-3 rounded-xl bg-neutral-950 border border-neutral-800 text-xs flex justify-between"><span>Preço avulso estimado</span><strong>{currencyLabel} {original.toFixed(2)}</strong></div>
           <label className="flex items-center gap-2 text-xs text-neutral-300"><input type="checkbox" checked={active} onChange={e=>setActive(e.target.checked)}/>Combo ativo e disponível no PDV</label>
 
           <div className="flex gap-2">

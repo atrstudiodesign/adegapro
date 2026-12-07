@@ -25,3 +25,16 @@ export function formatMarketMoney(amount: number, market: Market): string {
 }
 
 export const formatBrazilMoney = (amount: number) => formatMarketMoney(amount, 'BR');
+
+export const operatingCurrencies = ['BRL', 'EUR', 'USD'] as const;
+export type OperatingCurrency = typeof operatingCurrencies[number];
+export function isOperatingCurrency(value: unknown): value is OperatingCurrency {
+  return value === 'BRL' || value === 'EUR' || value === 'USD';
+}
+
+const usdFormatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', currencyDisplay: 'code' });
+export function formatOperatingMoney(amount: number, currency: OperatingCurrency): string {
+  if (currency === 'EUR') return formatMarketMoney(amount, 'PT');
+  if (currency === 'USD') return usdFormatter.format(amount);
+  return formatBrazilMoney(amount);
+}
