@@ -31,9 +31,9 @@ export const LoyaltyReferralPolicyPage: React.FC<Props> = ({ onBack, onRegister 
 
         <article className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-amber-950/45 to-neutral-900 border border-amber-700/50 shadow-xl shadow-amber-950/10">
           <div className="text-xs font-black uppercase tracking-[.18em] text-amber-300">Fidelização + personalização</div>
-          <div className="mt-4 flex flex-wrap items-end gap-x-4 gap-y-2"><span className="text-5xl font-black text-amber-300">R$ 349</span><span className="text-sm text-neutral-400 pb-2">em pagamento único</span></div>
+          <div className="mt-4 flex flex-wrap items-end gap-x-4 gap-y-2"><span className="text-5xl font-black text-amber-300">R$ 349*</span><span className="text-sm text-neutral-400 pb-2">em pagamento único</span></div>
           <div className="mt-5 space-y-3 text-sm text-neutral-300">
-            {['4 meses sem mensalidade a partir do primeiro pagamento','Mensalidade de R$ 149 a partir do 5º mês','Personalizações conforme o escopo contratado','Pedidos fora do escopo podem receber orçamento próprio'].map(x=><div key={x} className="flex gap-2"><CheckCircle2 size={16} className="text-amber-400 shrink-0 mt-0.5"/><span>{x}</span></div>)}
+            {['* Inclui 6 meses sem mensalidade a partir da ativação','Continuidade opcional: mais 6 meses a R$ 74,50/mês','Personalizações conforme o escopo contratado','Pedidos fora do escopo podem receber orçamento próprio'].map(x=><div key={x} className="flex gap-2"><CheckCircle2 size={16} className="text-amber-400 shrink-0 mt-0.5"/><span>{x}</span></div>)}
           </div>
           <div className="mt-6 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30">
             <div className="font-black text-amber-300">1 indicação válida convertida no mês</div>
@@ -69,7 +69,7 @@ export const LoyaltyReferralPolicyPage: React.FC<Props> = ({ onBack, onRegister 
 
       <article className="p-6 rounded-3xl bg-violet-950/20 border border-violet-800/30">
         <h2 className="text-xl font-black flex items-center gap-2"><Sparkles className="text-violet-300"/> Quatro meses gratuitos e indicações</h2>
-        <p className="text-sm text-neutral-400 mt-3 leading-relaxed">Na Fidelização + Personalização, os quatro primeiros meses já têm mensalidade de R$ 0. Indicações feitas nesse período não acumulam desconto para meses futuros. O benefício de mensalidade por R$ 75 passa a produzir efeito quando houver mensalidade efetivamente devida, a partir do 5º mês.</p>
+        <p className="text-sm text-neutral-400 mt-3 leading-relaxed">Na oferta atual, os seis primeiros meses não têm mensalidade. Indicações não acumulam descontos para meses futuros nem se somam ao preço de R$ 74,50 da continuidade opcional.</p>
       </article>
 
       <article className="p-6 rounded-3xl bg-neutral-900 border border-neutral-800">

@@ -15,3 +15,16 @@ test('public promotion copy no longer uses the old date or dated creative', () =
     expect(readFileSync(file, 'utf8')).not.toMatch(/01\/01\/2027|2027-01-01|promocao-outubro\.webp/);
   }
 });
+
+test('personalized offer separates included months from optional continuation', () => {
+  const campaign = readFileSync('src/components/auth/AcquisitionCampaign.tsx', 'utf8');
+  const signup = readFileSync('src/components/auth/SaasAccessScreen.tsx', 'utf8');
+  const policy = readFileSync('public/politica-comercial.html', 'utf8');
+  for (const copy of [campaign, signup, policy]) {
+    expect(copy).toMatch(/R\$ 349/);
+    expect(copy).toMatch(/6 meses sem mensalidade/);
+    expect(copy).toMatch(/R\$ 74,50\/mês/);
+    expect(copy).not.toMatch(/R\$ 1\.246,20|8 meses por R\$ 74,90/);
+  }
+  expect(policy).toMatch(/R\$ 796,00/);
+});

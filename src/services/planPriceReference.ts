@@ -1,6 +1,6 @@
 import { formatOperatingMoney, type OperatingCurrency } from '../i18n/marketMoney';
 
-export const regularPlanPrices = { monthly: 149, setup: 349 } as const;
+export const regularPlanPrices = { monthly: 149, setup: 349, optionalMonthly: 74.50 } as const;
 type ForeignCurrency = Exclude<OperatingCurrency, 'BRL'>;
 export type PlanReference = { brlPerUnit: number; dated: string; daily: boolean };
 export type PlanReferences = Partial<Record<ForeignCurrency, PlanReference>>;
