@@ -13,7 +13,7 @@ test('Only distinct public pages appear in sitemap with self canonicals',async()
 test('Initial HTML exposes one correct canonical and never indexes restricted routes',async()=>{
  const base=await readFile('index.html','utf8');
  const promo=renderPageMetadata(base,'/promocao');
- assert.equal((promo.match(/rel="canonical"/g)||[]).length,1);assert.match(promo,/href="https:\/\/adegapro.vercel.app\/promocao"/);assert.match(promo,/01\/01\/2027/);
+ assert.equal((promo.match(/rel="canonical"/g)||[]).length,1);assert.match(promo,/href="https:\/\/adegapro.vercel.app\/promocao"/);assert.match(promo,/15 novos clientes/);assert.doesNotMatch(promo,/01\/01\/2027/);
  for(const path of ['/atr-control','/entrar','/cadastro','/vendedor','/vendedor/cadastro','/comprovante/test']){
  const html=renderPageMetadata(base,path);assert.match(html,/name="robots" content="noindex, nofollow"/);assert.doesNotMatch(html,/rel="canonical"/);
  }
