@@ -2,6 +2,7 @@ import { applyPageSeo } from './seo/applyPageSeo';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
+import { OperatorPinRecoveryPage } from './components/auth/OperatorPinRecoveryPage';
 import { LanguageProvider } from './i18n/Language';
 import './index.css';
 import { registerSW } from 'virtual:pwa-register';
@@ -20,8 +21,10 @@ registerSW({
   },
 });
 
+const recoveryId = /^#recuperar-pin=([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i.exec(window.location.hash)?.[1];
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <LanguageProvider><App /></LanguageProvider>
+    <LanguageProvider>{recoveryId ? <OperatorPinRecoveryPage recoveryId={recoveryId} /> : <App />}</LanguageProvider>
   </StrictMode>,
 );
