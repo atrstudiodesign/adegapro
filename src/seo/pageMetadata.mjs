@@ -9,8 +9,8 @@ const home = {
 export function pageMetadata(path) {
  if (path === '/' || path === '/index.html' || PUBLIC_ALIASES.includes(path)) return home;
  if (path === '/promocao') return {
-  title: 'Promoção ADEGA PRO — 15 novos clientes até 01/01/2027',
-  description: 'Conheça os descontos do ADEGA PRO para 15 novos clientes até 01/01/2027. Confira preços, teste de 30 dias e a política completa antes de se cadastrar.',
+  title: 'Promoção ADEGA PRO — até 15 novos clientes',
+  description: 'Conheça os descontos do ADEGA PRO para até 15 novos clientes. Confira preços, teste de 30 dias e a política completa antes de se cadastrar.',
   canonical: SITE_ORIGIN + path, robots: 'index, follow, max-image-preview:large'
  };
  if (path === '/politica-fidelidade-indicacoes') return {

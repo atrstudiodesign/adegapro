@@ -22,8 +22,6 @@ const referralStates={
 };
 $('#referral-stage').addEventListener('change',event=>{const state=referralStates[event.target.value];$('#referral-result-title').textContent=state[0];$('#referral-result-description').textContent=state[1];});
 let campaignMode='custom';
-const campaignEnd=Date.parse('2027-01-01T23:59:59.999-03:00');
-function applyCampaignStatus(){if(Date.now()>campaignEnd){$('.campaign-tag').textContent='Campanha encerrada para novas contratações';$('#campaign-cta').textContent='Consultar condições atuais';$('#campaign-cta').href=wa('Quero consultar as condições atuais do Adega Pro.');$('.section-intro').textContent='O cronograma abaixo registra uma campanha encerrada. Para novas contratações, consulte as condições atuais. Contratos confirmados seguem as condições aceitas.';}}
 function monthlyCost(mode,month){return mode==='custom'?(month<=2?0:month<=10?74.9:149):(month===1?74.9:149);}
 function updateMonth(){const month=Number($('#month').value);$('#month-label').textContent='mês '+month;$('#month-value').textContent=format(monthlyCost(campaignMode,month));$('#month-note').textContent=campaignMode==='custom'?(month<=2?'Mensalidade gratuita. A implantação de R$ 495 é cobrada separadamente.':month<=10?'Mensalidade com preço promocional. A fidelidade contratada é de 12 meses.':'Mensalidade regular. O cronograma conclui a fidelidade no 12º mês.'):(month===1?'Primeira mensalidade promocional, após confirmação de elegibilidade.':'Mensalidade regular. A campanha mensal não impõe a fidelidade de 12 meses do personalizado.');}
 function updateCampaign(mode){
@@ -41,11 +39,11 @@ function updateCampaign(mode){
   timeline.style.gridTemplateColumns=custom?'':'repeat(2,minmax(0,1fr))';
   $('#calculation').textContent=custom?'R$ 495 + (8 × R$ 74,90) + (2 × R$ 149) = R$ 1.392,20.':'Se você permanecer por 12 mensalidades: R$ 74,90 + (11 × R$ 149) = R$ 1.713,90.';
   $('#campaign-cta').href=wa(custom?'Quero consultar a disponibilidade da campanha personalizada do Adega Pro de R$ 495.':'Quero consultar a disponibilidade da campanha mensal do Adega Pro de R$ 74,90 na primeira mensalidade.');
-  updateMonth();applyCampaignStatus();
+  updateMonth();
 }
 $$('[data-campaign]').forEach(button=>button.addEventListener('click',()=>updateCampaign(button.dataset.campaign)));
 $('#month').addEventListener('input',updateMonth);
-const messages={standard:'Quero conhecer o plano padrão do Adega Pro de R$ 149/mês.',custom:'Quero avaliar um pedido de personalização do Adega Pro. Preciso definir escopo, investimento, pagamento e prazo.',referral:'Sou cliente ativo do Adega Pro e quero confirmar qual regra de indicação e benefício se aplica ao meu contrato.',campaign:'Quero consultar disponibilidade, condições e fidelidade da campanha do Adega Pro até 01/01/2027.'};
+const messages={standard:'Quero conhecer o plano padrão do Adega Pro de R$ 149/mês.',custom:'Quero avaliar um pedido de personalização do Adega Pro. Preciso definir escopo, investimento, pagamento e prazo.',referral:'Sou cliente ativo do Adega Pro e quero confirmar qual regra de indicação e benefício se aplica ao meu contrato.',campaign:'Quero consultar disponibilidade, condições e fidelidade da campanha do Adega Pro.'};
 $('#contact-topic').addEventListener('change',event=>$('#contact-link').href=wa(messages[event.target.value]));
 const menu=$('#menu-toggle');const nav=$('#navigation');
 function closeMenu(){nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Abrir menu');}
@@ -53,4 +51,3 @@ menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')
 $$('#navigation a').forEach(link=>link.addEventListener('click',closeMenu));
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){closeMenu();menu.focus();}});
 document.addEventListener('click',event=>{if(!event.target.closest('.header')&&menu.getAttribute('aria-expanded')==='true')closeMenu();});
-applyCampaignStatus();
