@@ -351,7 +351,7 @@ export const LEGAL_DOCS: Record<LegalDocKey, {
   sales_partner_policy: {
     title: 'Política Comercial de Vendedores Autônomos e Indicações',
     shortTitle: 'Política de Vendedores',
-    version: '2026.10.08-r8',
+    version: '2026.12.08-r9',
     sections: [
       { title: '1. Natureza do programa', paragraphs: [
         'O programa permite que vendedores autônomos indiquem potenciais clientes ao ADEGA PRO por meio de código ou fluxo individual de indicação. A participação não cria vínculo empregatício, sociedade, representação exclusiva, salário fixo, jornada, subordinação ou garantia de renda.',
@@ -362,7 +362,8 @@ export const LEGAL_DOCS: Record<LegalDocKey, {
         'A comissão é recorrente enquanto o cliente indicado permanece ativo e paga. Teste, meses gratuitos e inadimplência não geram comissão. Ao retornar ao preço regular, a comissão é R$ 49,00.'
       ]},
       { title: '3. Comissão por implantação personalizada', paragraphs: [
-        'Implantação gera comissão única por cliente: R$ 250,00 sobre R$ 990,00 quitados; R$ 150,00 sobre R$ 495,00 à vista; ou R$ 200,00 sobre R$ 800,00 em 2 parcelas de R$ 400,00, somente após as duas confirmações. Não há comissão por cada parcela.',
+        'Implantação de R$ 349,00 para novas contratações: comissão única de R$ 75,00 por cliente indicado após confirmação do pagamento integral. Os meses incluídos e a continuidade opcional de R$ 74,50/mês não geram comissão antecipada nem cálculo automático de renovação.',
+        'Para contratações anteriores, a implantação gera comissão única por cliente: R$ 250,00 sobre R$ 990,00 quitados; R$ 150,00 sobre R$ 495,00 à vista; ou R$ 200,00 sobre R$ 800,00 em 2 parcelas de R$ 400,00, somente após as duas confirmações. Não há comissão por cada parcela.',
         'Serviços adicionais, integrações, customizações, hospedagem, manutenção ou valores fora da proposta-base não geram comissão automática, salvo autorização expressa.'
       ]},
       { title: '4. Elegibilidade, atribuição e validação', paragraphs: [

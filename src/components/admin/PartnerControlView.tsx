@@ -166,7 +166,7 @@ export const PartnerControlView=({onFeedback,onError}:{onFeedback:(s:string)=>vo
 
   const confirmPayment=async(r:any)=>{
     const plan=paymentPlans[r.id]||(r.referral_type==='PERSONALIZADO'?'':'MONTHLY149');
-    if(!plan){onError('Selecione a modalidade do comprovante. A comissão da nova implantação ainda não está configurada.');return;}
+    if(!plan){onError('Selecione a modalidade correspondente ao comprovante.');return;}
     const amount=Number(String(paymentValues[r.id]||'').replace(',','.'));
     const reference=(paymentReferences[r.id]||'').trim();
     const period=paymentPeriods[r.id]||new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'}).slice(0,7);
