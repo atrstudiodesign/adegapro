@@ -21,10 +21,10 @@ registerSW({
   },
 });
 
-const recoveryId = /^#recuperar-pin=([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i.exec(window.location.hash)?.[1];
+const isOperatorPinRecovery = window.location.pathname === '/recuperar-pin';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <LanguageProvider>{recoveryId ? <OperatorPinRecoveryPage recoveryId={recoveryId} /> : <App />}</LanguageProvider>
+    <LanguageProvider>{isOperatorPinRecovery ? <OperatorPinRecoveryPage /> : <App />}</LanguageProvider>
   </StrictMode>,
 );

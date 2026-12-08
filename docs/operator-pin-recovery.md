@@ -1,12 +1,24 @@
-# Recuperação de PIN de operador
+# Recuperação do PIN pelo Supabase Auth
 
-O administrador entra com a conta principal e escolhe o operador na própria tela bloqueada. Esqueci meu PIN envia um link e um PIN temporário de 8 dígitos exclusivamente ao e-mail verificado da conta. Abra o link no navegador onde está logado, ou entre primeiro na conta do Adega em outra aba do mesmo navegador. O código não vale no PDV e expira em 15 minutos. Depois de confirmá-lo, escolha um PIN diferente do antigo e do temporário. Quando salvo, o novo PIN passa a valer e as sessões daquele operador são revogadas. Nenhuma assinatura ou senha da conta é alterada.
+A conta principal autenticada solicita um código para o e-mail verificado do administrador da própria loja. O projeto do Adega dispara o e-mail via Supabase Auth, com o remetente já configurado. Nenhuma integração Resend adicional é necessária. O código é de uso único, não substitui o PIN do PDV e a autorização do Adega expira em 15 minutos. A validação ocorre no servidor e a sessão gerada pelo OTP é revogada, sem alterar a sessão principal. O novo PIN precisa ser diferente do antigo e do temporário. Nenhuma assinatura, cobrança ou senha é alterada.
 
 ## Ativação
 
-1. Valide a mudança num ambiente isolado. Configure na Vercel `RESEND_API_KEY` (chave restrita de envio do domínio), `PIN_RECOVERY_FROM` (endereço do domínio verificado) e, se o domínio oficial for diferente do padrão, `PIN_RECOVERY_ORIGIN` (origem HTTPS canônica, sem caminho).
-2. Confirme que o projeto aponta ao Supabase do Adega. Aplique a migração `20261208025133_operator_pin_recovery` antes de promover o frontend. Ela não altera nenhum PIN existente.
-3. Com conta administrativa de teste, confirme o recebimento real, abertura do link, código expirado ou incorreto, uso único, novo PIN e recusa do anterior. Teste também outra empresa e perfil sem acesso administrativo. Não use uma conta ativa de cliente para a homologação.
-4. Não registre o corpo da requisição, o código, o grant, tokens ou o PIN em telemetria. Não cole a chave do provedor no Git nem no chat.
+1. Confirme o domínio HTTPS oficial e adicione à lista de redirecionamento do Auth a URL exata, por exemplo `https://adegapro.vercel.app/recuperar-pin`.
+2. Faça backup do assunto e HTML vigentes de **Magic Link** no projeto Adega. Acrescente apenas o bloco condicional abaixo e mantenha intacto o conteúdo atual no `else`. Não altere os templates de reset de senha, registro ou convite.
+3. Valide o SMTP já configurado no Supabase. O servidor padrão sem SMTP próprio pode não entregar a clientes externos. Não ative o recurso até validar a entrega a um e-mail de teste fora da equipe.
+4. Aplique a migração, confirme privilégios da função, e configure `PIN_RECOVERY_ORIGIN` se o domínio for outro. Habilite `PIN_RECOVERY_ENABLED=1` apenas no ambiente de teste até homologar as duas etapas, um PIN expirado, um código incorreto, outro cliente e o login normal. Depois promova.
+5. Não registre o código, o novo PIN ou os tokens em telemetria.
 
-Testes rápidos da API: `node --test tests/operator-pin-recovery.test.js`.
+```html
+{{ if eq .RedirectTo "https://adegapro.vercel.app/recuperar-pin" }}
+  <h2>Recupere o PIN do operador no Adega Pro</h2>
+  <p>Seu PIN temporário é <strong>{{ .Token }}</strong>.</p>
+  <p><a href="https://adegapro.vercel.app/recuperar-pin">Abrir recuperação do PIN</a></p>
+  <p>O código vale apenas para confirmar a recuperação. Crie um novo PIN depois. Se não foi você, ignore a mensagem.</p>
+{{ else }}
+  <!-- Mantenha aqui todo o HTML existente do Magic Link. -->
+{{ end }}
+```
+
+O link do ramo de recuperação deve abrir a tela do Adega sem usar a variável `ConfirmationURL`: isso evita consumir o OTP ao clicar no link. O código não deve aparecer na URL.

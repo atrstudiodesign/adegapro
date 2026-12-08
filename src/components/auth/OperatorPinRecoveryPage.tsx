@@ -2,7 +2,8 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { operatorPinRecovery } from '../../services/operatorPinRecovery';
 
-export function OperatorPinRecoveryPage({ recoveryId }: { recoveryId: string }) {
+export function OperatorPinRecoveryPage() {
+  const [recoveryId, setRecoveryId] = useState('');
   const [code, setCode] = useState('');
   const [grant, setGrant] = useState('');
   const [pin, setPin] = useState('');
@@ -27,10 +28,11 @@ export function OperatorPinRecoveryPage({ recoveryId }: { recoveryId: string }) 
         setPin('');
         setConfirmation('');
       } else {
-        const result = await operatorPinRecovery({ action: 'verify', recoveryId, code });
-        if (!result.grant) throw new Error('Não foi possível confirmar o PIN temporário.');
+        const result = await operatorPinRecovery({ action: 'verify', code });
+        if (!result.grant || !result.recoveryId) throw new Error('Não foi possível confirmar o PIN temporário.');
         setCode('');
         setGrant(result.grant);
+        setRecoveryId(result.recoveryId);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível continuar.');
@@ -47,12 +49,12 @@ export function OperatorPinRecoveryPage({ recoveryId }: { recoveryId: string }) 
         <p className="mt-3 text-sm text-neutral-300">Volte à tela de entrada e digite seu novo PIN. A senha da conta não mudou.</p>
         <a className="mt-4 inline-block rounded-lg bg-amber-400 px-4 py-2 font-bold text-neutral-950" href="/entrar">Voltar ao Adega</a>
       </> : <>
-        <p className="mt-3 text-sm text-neutral-300">{grant ? 'Escolha um PIN de 4 a 8 dígitos, diferente do antigo e do temporário.' : 'Digite os 8 dígitos do PIN temporário que você recebeu no e-mail cadastrado.'}</p>
+        <p className="mt-3 text-sm text-neutral-300">{grant ? 'Escolha um PIN de 4 a 8 dígitos, diferente do antigo e do temporário.' : 'Digite o PIN temporário que você recebeu no e-mail cadastrado.'}</p>
         <form onSubmit={submit} className="mt-4 space-y-4">
           {grant ? <>
             <label className="block text-sm">Novo PIN<input type="password" inputMode="numeric" autoComplete="new-password" className={classInput} required minLength={4} maxLength={8} value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, ''))} /></label>
             <label className="block text-sm">Confirme o novo PIN<input type="password" inputMode="numeric" autoComplete="new-password" className={classInput} required minLength={4} maxLength={8} value={confirmation} onChange={e => setConfirmation(e.target.value.replace(/\D/g, ''))} /></label>
-          </> : <label className="block text-sm">PIN temporário<input type="text" inputMode="numeric" autoComplete="one-time-code" className={classInput} required minLength={8} maxLength={8} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} /></label>}
+          </> : <label className="block text-sm">PIN temporário<input type="text" inputMode="numeric" autoComplete="one-time-code" className={classInput} required minLength={6} maxLength={10} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} /></label>}
           {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
           <button disabled={busy} className="w-full rounded-lg bg-amber-400 p-3 font-bold text-neutral-950 disabled:opacity-50">{busy ? 'Aguarde…' : grant ? 'Salvar novo PIN' : 'Confirmar PIN temporário'}</button>
         </form>

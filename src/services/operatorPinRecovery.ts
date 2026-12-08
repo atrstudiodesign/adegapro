@@ -2,10 +2,10 @@ import { supabase } from './supabase';
 
 type RecoveryAction =
   | { action: 'start'; operatorId: string }
-  | { action: 'verify'; recoveryId: string; code: string }
+  | { action: 'verify'; code: string }
   | { action: 'finish'; recoveryId: string; grant: string; pin: string };
 
-export async function operatorPinRecovery(action: RecoveryAction): Promise<{ grant?: string }> {
+export async function operatorPinRecovery(action: RecoveryAction): Promise<{ grant?: string; recoveryId?: string }> {
   const { data } = await supabase.auth.getSession();
   if (!data.session?.access_token) {
     throw new Error('Entre com a conta administrativa do Adega Pro. Depois, volte a este link.');

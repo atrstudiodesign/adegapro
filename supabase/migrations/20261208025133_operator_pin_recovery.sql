@@ -28,7 +28,7 @@ declare
   confirmed_email text;
   denied constant jsonb := '{"status":"denied"}'::jsonb;
 begin
-  if p_user is null or p_action is null or p_action not in ('start','verify','finish') then return denied; end if;
+  if p_user is null or p_action is null or p_action not in ('start','verify_attempt','verified','finish') then return denied; end if;
   -- Serialize all recovery requests for an account, including concurrent starts.
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('operator-pin:' || p_user::text, 0));
   select u.email into confirmed_email from auth.users u
@@ -39,9 +39,9 @@ begin
   if p_action = 'start' then
     operator_id_for_request := p_id;
   else
-    select * into r from private.operator_pin_recoveries pr where pr.id = p_id
-      and pr.user_id = p_user and pr.email = confirmed_email and pr.closed_at is null
-      and pr.expires_at > now() for update;
+    select * into r from private.operator_pin_recoveries pr where pr.user_id = p_user and pr.email = confirmed_email and pr.closed_at is null
+      and pr.expires_at > now() and (p_action = 'verify_attempt' or pr.id = p_id)
+      order by pr.created_at desc limit 1 for update;
     if not found then return denied; end if;
     operator_id_for_request := r.operator_id;
   end if;
@@ -56,30 +56,31 @@ begin
   if not found then return denied; end if;
 
   if p_action = 'start' then
-    if p_code is null or p_code !~ '^[0-9]{8}$' then return denied; end if;
     if exists (select from private.operator_pin_recoveries pr where pr.user_id = p_user and pr.created_at > now() - interval '1 minute')
        or (select count(*) from private.operator_pin_recoveries pr where pr.user_id = p_user and pr.created_at > now() - interval '1 hour') >= 5
     then return '{"status":"limited"}'::jsonb; end if;
     delete from private.operator_pin_recoveries where expires_at < now() - interval '1 day';
     update private.operator_pin_recoveries pr set closed_at = now(), code_hash = null, grant_hash = null
       where pr.user_id = p_user and pr.closed_at is null;
-    insert into private.operator_pin_recoveries(user_id, operator_id, email, code_hash)
-      values (p_user, operator_row.id, confirmed_email, extensions.crypt(p_code, extensions.gen_salt('bf', 10)))
+    insert into private.operator_pin_recoveries(user_id, operator_id, email)
+      values (p_user, operator_row.id, confirmed_email)
       returning id into recovery_id;
     return jsonb_build_object('status', 'ok', 'id', recovery_id);
   end if;
 
-  if p_action = 'verify' then
-    if r.grant_hash is not null or r.code_hash is null or r.attempts >= 5 or p_code is null or p_code !~ '^[0-9]{8}$'
+  if p_action = 'verify_attempt' then
+    if r.grant_hash is not null or r.attempts >= 5 then return denied; end if;
+    update private.operator_pin_recoveries set attempts = attempts + 1 where id = r.id;
+    return jsonb_build_object('status','ok','id',r.id);
+  end if;
+
+  if p_action = 'verified' then
+    if r.grant_hash is not null or r.attempts not between 1 and 5
+      or p_code is null or p_code !~ '^[0-9]{6,10}$'
       or p_grant is null or p_grant !~ '^[a-f0-9]{64}$' then return denied; end if;
-    if extensions.crypt(p_code, r.code_hash) <> r.code_hash then
-      update private.operator_pin_recoveries set attempts = attempts + 1,
-        closed_at = case when attempts >= 4 then now() else null end,
-        code_hash = case when attempts >= 4 then null else code_hash end
-        where id = r.id;
-      return denied;
-    end if;
-    update private.operator_pin_recoveries set grant_hash = encode(extensions.digest(p_grant, 'sha256'), 'hex'),
+    update private.operator_pin_recoveries set
+      code_hash = extensions.crypt(p_code, extensions.gen_salt('bf', 10)),
+      grant_hash = encode(extensions.digest(p_grant, 'sha256'), 'hex'),
       expires_at = least(expires_at, now() + interval '5 minutes') where id = r.id;
     return '{"status":"ok"}'::jsonb;
   end if;
