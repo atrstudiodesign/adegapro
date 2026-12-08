@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Delete, LockKeyhole, ShieldCheck, UserRound } from 'lucide-react';
+import { operatorPinRecovery } from '../../services/operatorPinRecovery';
 import { productionDb } from '../../services/productionDb';
 import type { User } from '../../types';
 
@@ -42,6 +43,7 @@ export const ProductionOperatorLock: React.FC<ProductionOperatorLockProps> = ({ 
   const [loading, setLoading] = useState(true);
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState('');
+  const [recoverySent, setRecoverySent] = useState(false);
   const [accessOrigin, setAccessOrigin] = useState<'NA_LOJA' | 'EXTERNO' | null>(null);
   const pinRef = useRef<HTMLInputElement>(null);
 
@@ -62,6 +64,21 @@ export const ProductionOperatorLock: React.FC<ProductionOperatorLockProps> = ({ 
   useEffect(()=>{const focus=()=>setTimeout(()=>pinRef.current?.focus(),0);focus();window.addEventListener('focus',focus);return()=>window.removeEventListener('focus',focus);},[selectedId,checking]);
 
   const selected = useMemo(() => operators.find(o => o.id === selectedId), [operators, selectedId]);
+
+  const recoverPin = async () => {
+    if (!selected || checking) return;
+    setChecking(true);
+    setError('');
+    setRecoverySent(false);
+    try {
+      await operatorPinRecovery({ action: 'start', operatorId: selected.id });
+      setRecoverySent(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Não foi possível enviar o e-mail.');
+    } finally {
+      setChecking(false);
+    }
+  };
 
   const createFirstOperator = async () => {
     const name = window.prompt('Nome do primeiro operador/administrador:')?.trim();
@@ -175,7 +192,7 @@ export const ProductionOperatorLock: React.FC<ProductionOperatorLockProps> = ({ 
               <span className="text-xs font-bold text-neutral-300">Operador</span>
               <div className="mt-1.5 flex items-center gap-2 rounded-xl border border-neutral-700 bg-neutral-950 px-3">
                 <UserRound size={16} className="text-neutral-500"/>
-                <select value={selectedId} onChange={e => { setSelectedId(e.target.value); setPin(''); setAccessOrigin(null); }} className="w-full bg-transparent py-3 text-sm outline-none">
+                <select value={selectedId} onChange={e => { setSelectedId(e.target.value); setPin(''); setAccessOrigin(null); setRecoverySent(false); setError(''); }} className="w-full bg-transparent py-3 text-sm outline-none">
                   {operators.map(op => <option key={op.id} value={op.id}>{op.name} · {op.role}</option>)}
                 </select>
               </div>
@@ -234,6 +251,10 @@ export const ProductionOperatorLock: React.FC<ProductionOperatorLockProps> = ({ 
               {checking ? 'Registrando ponto...' : 'Registrar ponto e entrar'}
             </button>
 
+            <button type="button" disabled={checking || !selected} onClick={() => void recoverPin()} className="mt-4 text-sm font-bold text-amber-400 disabled:opacity-50">
+              Esqueci meu PIN
+            </button>
+            {recoverySent && <p role="status" className="mt-2 text-sm text-emerald-300">Enviamos um link e um PIN temporário para o e-mail cadastrado. Eles valem por 15 minutos.</p>}
             <div className="mt-4 flex items-start gap-2 text-[11px] text-neutral-500">
               <ShieldCheck size={14} className="text-emerald-400 shrink-0 mt-0.5"/>
               <span>Após cinco tentativas inválidas, o operador é bloqueado temporariamente. A sessão interna expira e pode ser revogada.</span>

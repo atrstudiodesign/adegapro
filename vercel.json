@@ -1,6 +1,10 @@
 {
   "headers": [
     {
+      "source": "/recuperar-pin",
+      "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow"}]
+    },
+    {
       "source": "/(.*)",
       "headers": [
         {
@@ -117,6 +121,7 @@
     }
   ],
   "rewrites": [
+    { "source": "/recuperar-pin", "destination": "/seo-pages/recuperar-pin.html" },
     {
       "source": "/politicacomercial",
       "destination": "/politica-comercial.html"
