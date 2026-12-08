@@ -628,7 +628,7 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
               </div>
               <div className="grid sm:grid-cols-2 gap-3">
                 <Feature icon={Banknote} title="Assinatura" desc="R$ 49 por mensalidade de R$ 149 paga; R$ 30 por mensalidade promocional de R$ 74,90 paga."/>
-                <Feature icon={TrendingUp} title="Personalizado" desc="Implantação de R$ 349 em pagamento único. Condições de comissão são confirmadas pela ATR Studio."/>
+                <Feature icon={TrendingUp} title="Personalizado" desc="Implantação de R$ 349: comissão única de R$ 75 após confirmação do pagamento integral."/>
                 <Feature icon={WalletCards} title="Repasse" desc="Modalidade imediata ou fechamento mensal, conforme cadastro e política vigente."/>
                 <Feature icon={FileCheck2} title="Rastreabilidade" desc="Lead, conversão, pagamento do cliente e comissão ficam registrados no painel do vendedor."/>
               </div>
