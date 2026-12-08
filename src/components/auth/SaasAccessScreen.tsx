@@ -600,10 +600,10 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
 
                   <div className="p-6 rounded-3xl bg-gradient-to-br from-amber-950/60 to-neutral-900 border border-amber-700/40">
                     <div className="text-[10px] text-amber-300 uppercase tracking-[.18em] font-black">Opção 2 · Personalizado</div>
-                    <div className="mt-3 text-4xl font-black text-amber-300">40% OFF</div>
-                    <div className="text-sm font-bold text-white mt-1">4 meses FREE + 6 meses com 50% OFF</div>
+                    <div className="mt-3 text-4xl font-black text-amber-300">{plan.price(regularPlanPrices.setup)}</div>
+                    <div className="text-sm font-bold text-white mt-1">Implantação em pagamento único</div>
                     <p className="text-xs text-neutral-300 mt-4 leading-relaxed">
-                      40% de desconto na implantação personalizada, 4 meses de assinatura FREE e depois 50% OFF na assinatura por mais 6 meses. Oferta vinculada à fidelidade de 12 meses e ao aceite específico das condições.
+                      Implantação em pagamento único. O benefício por indicação elegível é separado do preço da implantação. Oferta vinculada à fidelidade de 12 meses e ao aceite específico das condições.
                     </p>
                   </div>
                 </div>

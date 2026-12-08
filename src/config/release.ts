@@ -23,7 +23,7 @@ export const APP_RELEASE = {
     'Jurídico: os seis documentos obrigatórios r8 agora possuem SHA-256 reproduzível calculado sobre payload canônico; teste automático impede divergência silenciosa entre texto publicado e hash registrado.',
     'Inventário: novas contagens físicas ficam vinculadas automaticamente ao caixa/turno aberto do operador; inventários anteriores permanecem compatíveis e nenhum saldo existente é alterado.',
     'Cashback: estorno, cancelamento ou chargeback devolve pontos e saldo, mas não reabre a cota de indicação do mesmo mês-calendário; regra alinhada ao índice único e ao ledger idempotente.',
-    'Landing page: nova Política de Fidelidade e Indicações, separada do programa de vendedores, com Plano Mensal de R$ 149 e Fidelização + Personalização de R$ 990 em até 3x ou R$ 800 à vista.',
+    'Landing page: Política de Fidelidade e Indicações separada do programa de vendedores. Consulte os valores vigentes na seção Planos.',
     'Fidelização: quatro meses sem mensalidade; a partir do 5º mês, mensalidade de R$ 149 e uma indicação válida convertida no mês reduz a mensalidade seguinte para R$ 75, sem acumular cota.',
     'Caixas & Sessões: histórico clicável por turno com mini-dashboard do operador, vendas, faturamento, pagamentos, sangrias, suprimentos e diferença de fechamento.',
     'Ajuda: nova seção Como usar o Adega Pro disponível aos usuários logados pela Central de Suporte.',

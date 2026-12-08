@@ -1,3 +1,4 @@
+import { regularPlanPrices } from '../../services/planPriceReference';
 import { PartnerCommissionPolicy, PartnerReceiptLedger } from './PartnerCommissionPolicy';
 import React,{useEffect,useMemo,useState} from 'react';
 import {
@@ -459,7 +460,7 @@ export const PartnerPortalScreen:React.FC=()=>{
 
       {tab==='REFERRALS'&&<div className="grid xl:grid-cols-[.7fr_1.3fr] gap-4">
         <section className="p-4 rounded-2xl border border-neutral-800 bg-[#0b1014] space-y-3"><div><h2 className="font-black">Nova indicação</h2><p className="text-[10px] text-neutral-500 mt-1">Cadastre também clientes que chegaram por conversa direta, telefone ou WhatsApp.</p></div>
-          <Field label="Tipo"><select className="w-full rounded-xl bg-neutral-950 border border-neutral-700 px-3 py-3 text-sm outline-none focus:border-amber-400" value={lead.referral_type} onChange={e=>setLead({...lead,referral_type:e.target.value})}><option value="ASSINATURA">Assinatura R$ 149/mês</option><option value="PERSONALIZADO">Personalizado R$ 990</option></select></Field>
+          <Field label="Tipo"><select className="w-full rounded-xl bg-neutral-950 border border-neutral-700 px-3 py-3 text-sm outline-none focus:border-amber-400" value={lead.referral_type} onChange={e=>setLead({...lead,referral_type:e.target.value})}><option value="ASSINATURA">Assinatura R$ 149/mês</option><option value="PERSONALIZADO">Personalizado {money(regularPlanPrices.setup)} em pagamento único</option></select></Field>
           <Field label="Cliente / empresa"><TextInput value={lead.lead_name} onChange={v=>setLead({...lead,lead_name:v})}/></Field>
           <Field label="E-mail"><TextInput type="email" value={lead.lead_email} onChange={v=>setLead({...lead,lead_email:v})}/></Field>
           <Field label="Telefone"><TextInput value={lead.lead_phone} onChange={v=>setLead({...lead,lead_phone:v})}/></Field>
