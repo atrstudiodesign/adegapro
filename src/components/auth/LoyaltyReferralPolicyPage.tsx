@@ -31,8 +31,7 @@ export const LoyaltyReferralPolicyPage: React.FC<Props> = ({ onBack, onRegister 
 
         <article className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-amber-950/45 to-neutral-900 border border-amber-700/50 shadow-xl shadow-amber-950/10">
           <div className="text-xs font-black uppercase tracking-[.18em] text-amber-300">Fidelização + personalização</div>
-          <div className="mt-4 flex flex-wrap items-end gap-x-4 gap-y-2"><span className="text-5xl font-black text-amber-300">R$ 990</span><span className="text-sm text-neutral-400 pb-2">em até 3x</span></div>
-          <div className="mt-2 text-lg font-black">ou R$ 800 à vista</div>
+          <div className="mt-4 flex flex-wrap items-end gap-x-4 gap-y-2"><span className="text-5xl font-black text-amber-300">R$ 349</span><span className="text-sm text-neutral-400 pb-2">em pagamento único</span></div>
           <div className="mt-5 space-y-3 text-sm text-neutral-300">
             {['4 meses sem mensalidade a partir do primeiro pagamento','Mensalidade de R$ 149 a partir do 5º mês','Personalizações conforme o escopo contratado','Pedidos fora do escopo podem receber orçamento próprio'].map(x=><div key={x} className="flex gap-2"><CheckCircle2 size={16} className="text-amber-400 shrink-0 mt-0.5"/><span>{x}</span></div>)}
           </div>

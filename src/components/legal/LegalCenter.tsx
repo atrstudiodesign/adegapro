@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowLeft, ExternalLink, FileCheck2, LockKeyhole, Scale, ShieldCheck } from 'lucide-react';
 import { LEGAL_DOCS,LEGAL_EFFECTIVE_DATE,LEGAL_PROVIDER,LegalDocKey } from '../../legal/legalDocuments';
+import { regularPlanPrices } from '../../services/planPriceReference';
 import type { AppMode } from '../../services/appMode';
 
 interface Props{appMode?:AppMode;active:LegalDocKey;onSelect:(key:LegalDocKey)=>void;onBack:()=>void;}
@@ -15,6 +16,7 @@ export const LegalCenter:React.FC<Props>=({appMode='DEMO',active,onSelect,onBack
       <article className="min-w-0 rounded-2xl border border-neutral-800 bg-neutral-900/70 p-4 sm:p-7 shadow-2xl">
         <div className="pb-5 border-b border-neutral-800"><div className="flex items-center gap-2 text-amber-400 text-xs font-black uppercase tracking-wider"><Scale size={16}/>{demo?'Resumo demonstrativo':'Instrumento contratual eletrônico'}</div><h1 className="text-2xl sm:text-3xl font-black mt-2">{doc.title}</h1>{!demo&&<p className="text-xs text-neutral-500 mt-2">Vigência: {LEGAL_EFFECTIVE_DATE} · Versão {doc.version}</p>}</div>
 
+        {['terms_of_use', 'subscription_policy', 'software_license', 'loyalty_discount_policy'].includes(active) && <aside className="mt-5 p-4 rounded-xl border border-amber-700/40 bg-amber-950/20 text-sm"><strong>Preços para novas contratações</strong><p>Assinatura padrão: R$ {regularPlanPrices.monthly}/mês. Fidelização + Personalização: R$ {regularPlanPrices.setup} em pagamento único, separado das mensalidades. Condições efetivas constam na proposta; contratos já aceitos não mudam.</p><a href="/planos" className="text-amber-300 underline">Consultar os planos vigentes</a></aside>}
         {demo?<div className="py-6 space-y-5">
           <div className="p-4 rounded-2xl border border-violet-500/30 bg-violet-500/10 text-sm text-violet-100"><div className="font-black flex items-center gap-2"><LockKeyhole size={16}/>Conteúdo integral protegido</div><p className="mt-2 text-xs leading-relaxed text-violet-200/80">A demonstração apresenta somente um resumo dos documentos. Dados contratuais completos, identificação do fornecedor, cláusulas integrais e instrumentos vigentes ficam disponíveis ao contratar uma assinatura ou plano personalizado.</p></div>
           {doc.sections.slice(0,3).map(section=><section key={section.title}><h2 className="text-base font-black">{section.title}</h2><p className="text-sm text-neutral-400 leading-7 mt-2">{section.paragraphs[0]}</p></section>)}

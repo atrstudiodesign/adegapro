@@ -14,8 +14,8 @@ test('uses the inverse of BRL per unit to convert plan price, never just replaci
   expect(formatPlanPrice(regularPlanPrices.monthly, 'BRL', rates)).toMatch(/R\$\s*149,00/);
   expect(formatPlanPrice(regularPlanPrices.monthly, 'USD', rates)).toMatch(/USD\s*29\.80/);
   expect(formatPlanPrice(regularPlanPrices.monthly, 'EUR', rates)).toMatch(/24,83\s*€/);
-  expect(formatPlanPrice(regularPlanPrices.setup, 'EUR', rates)).toMatch(/165,00\s*€/);
-  expect(formatPlanPrice(regularPlanPrices.installment, 'USD', rates)).toMatch(/USD\s*80\.00/);
+  expect(formatPlanPrice(regularPlanPrices.setup, 'EUR', rates)).toMatch(/58,17\s*€/);
+  expect(formatPlanPrice(regularPlanPrices.setup, 'USD', rates)).toMatch(/USD\s*69\.80/);
 });
 
 test('uses the dated daily fallback without inventing a quote time or changing the BRL price', () => {
