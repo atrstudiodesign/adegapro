@@ -20,6 +20,8 @@ import { LegalCenter } from '../legal/LegalCenter';
 import { LEGAL_DOCS, LegalDocKey } from '../../legal/legalDocuments';
 import { LoyaltyReferralPolicyPage } from './LoyaltyReferralPolicyPage';
 import { AcquisitionCampaign, CampaignLandingCTA, CampaignPopup, ACQUISITION_CAMPAIGN, CampaignChoice, campaignIsOpen } from './AcquisitionCampaign';
+import { ActivationOfferPopup } from './ActivationOfferPopup';
+import { ACTIVATION_END, ACTIVATION_SEEN, isActivationOpen } from './activationOffer';
 import { PWAInstallButton } from '../common/PWAInstallButton';
 
 type View = 'LANDING' | 'LOGIN' | 'REGISTER' | 'POLICY' | 'PROMOTION' | 'RESET_PASSWORD';
@@ -102,6 +104,7 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
     }
   };
   const [showCampaignPopup, setShowCampaignPopup] = useState(false);
+  const [showActivationOffer, setShowActivationOffer] = useState(false);
   const dismissCampaignPopup = () => {
     setShowCampaignPopup(false);
     try { sessionStorage.setItem(`adega_pro_campaign_seen:${ACQUISITION_CAMPAIGN.id}`, '1'); } catch {}
@@ -171,7 +174,20 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
   }, [initialView]);
 
   useEffect(() => {
-    if (view !== 'LANDING' || !['/', '/inicio'].includes(window.location.pathname) || !campaignIsOpen()) return;
+    if (view !== 'LANDING' || !['/', '/inicio'].includes(window.location.pathname)) return;
+    if (isActivationOpen()) {
+      let seen = false;
+      try { seen = sessionStorage.getItem(ACTIVATION_SEEN) === '1'; } catch {}
+      if (seen) return;
+      const show = window.setTimeout(() => {
+        if (!isActivationOpen()) return;
+        setShowActivationOffer(true);
+        try { sessionStorage.setItem(ACTIVATION_SEEN, '1'); } catch {}
+      }, 850);
+      const expire = window.setTimeout(() => setShowActivationOffer(false), Math.max(0, ACTIVATION_END - Date.now()));
+      return () => { window.clearTimeout(show); window.clearTimeout(expire); };
+    }
+    if (!campaignIsOpen()) return;
     try { if (sessionStorage.getItem(`adega_pro_campaign_seen:${ACQUISITION_CAMPAIGN.id}`)) return; } catch {}
     const timer = window.setTimeout(() => {
       if (!campaignIsOpen()) return;
@@ -401,7 +417,8 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
 
       {view === 'PROMOTION' && <AcquisitionCampaign onChoose={chooseCampaign} onBack={() => navigateView('LANDING')} onReadPolicies={() => {setView('POLICY');window.history.pushState({}, '', '/politica-fidelidade-indicacoes');window.scrollTo({top:0});}}/>}
 
-      {view === 'LANDING' && register.operatingCurrency === 'BRL' && showCampaignPopup && <CampaignPopup onOpen={navigatePromotion} onClose={dismissCampaignPopup}/>}
+      {view === 'LANDING' && showActivationOffer && isActivationOpen() && <ActivationOfferPopup onClose={() => setShowActivationOffer(false)}/>}
+      {view === 'LANDING' && register.operatingCurrency === 'BRL' && showCampaignPopup && !isActivationOpen() && <CampaignPopup onOpen={navigatePromotion} onClose={dismissCampaignPopup}/>}
 
       {view === 'POLICY' && (
         <LoyaltyReferralPolicyPage
