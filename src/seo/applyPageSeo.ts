@@ -1,4 +1,4 @@
-import { pageMetadata } from './pageMetadata.mjs';
+import { pageMetadata, structuredPageData } from './pageMetadata.mjs';
 export function applyPageSeo() {
  const metadata = pageMetadata(window.location.pathname);
  document.title = metadata.title;
@@ -17,4 +17,16 @@ export function applyPageSeo() {
   canonical.href=metadata.canonical;
   meta('meta[property="og:url"]',{property:'og:url'},metadata.canonical);
  } else {canonical?.remove();document.querySelector('meta[property="og:url"]')?.remove();}
+ const schema = structuredPageData(window.location.pathname);
+ let schemaNode = document.querySelector<HTMLScriptElement>('#adega-page-schema');
+ if (!schema) schemaNode?.remove();
+ else {
+  if (!schemaNode) {
+   schemaNode = document.createElement('script');
+   schemaNode.id = 'adega-page-schema';
+   schemaNode.type = 'application/ld+json';
+   document.head.appendChild(schemaNode);
+  }
+  schemaNode.textContent = JSON.stringify(schema);
+ }
 }

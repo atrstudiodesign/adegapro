@@ -9,6 +9,7 @@ import { startPublicVisitTracking } from '../../services/publicVisitTracking';
 import { TestimonialsSection, Testimonial } from './TestimonialsSection';
 import React, { useEffect, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
+import { contactConversion, readAnalyticsConsent, sanitizeAnalyticsEvent, sendPublicConversion, setAnalyticsConsent } from '../../services/publicConversionTracking';
 import {
   ArrowRight, BarChart3, Boxes, CheckCircle2, Eye, EyeOff, LockKeyhole,
   Mail, Phone, ShieldCheck, ShoppingCart, Sparkles, Store, UserRound, WalletCards, PlayCircle,
@@ -80,6 +81,8 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
   const [register, setRegister] = useState<RegisterForm>(emptyRegister);
+  const [analyticsConsent, updateAnalyticsConsent] = useState(readAnalyticsConsent);
+  const publicAnalyticsView = view === 'LANDING' || view === 'PROMOTION' || view === 'POLICY' || view === 'REGISTER';
   const commercialView = view === 'LANDING' || view === 'REGISTER';
   const plan = usePlanCurrencyReference(register.operatingCurrency, commercialView);
   const [currencies, setCurrencies] = useState<OperatingCurrency[]>(['BRL']);
@@ -200,9 +203,9 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
   useEffect(() => { applyPageSeo(); }, [view]);
 
   useEffect(() => {
-    if (view !== 'LANDING' && view !== 'PROMOTION') return;
+    if (analyticsConsent !== 'granted' || (view !== 'LANDING' && view !== 'PROMOTION')) return;
     return startPublicVisitTracking(window.location.pathname);
-  }, [view]);
+  }, [view, analyticsConsent]);
 
   const checkRateLimit = async (action: 'login'|'signup'|'recovery', identifier: string) => {
     const { data, error } = await supabase.functions.invoke('auth-rate-limit', {
@@ -315,8 +318,10 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
         if (bootstrapError && !String(bootstrapError.message).includes('already linked')) throw bootstrapError;
         localStorage.removeItem('adega_pro_pending_onboarding');
         localStorage.removeItem('adega_pro_referral_code');
+        sendPublicConversion('signup_success');
         onAuthenticated();
       } else {
+        if ((data.user?.identities?.length ?? 0) > 0) sendPublicConversion('signup_success');
         setMessage({
           type:'success',
           text:'Conta criada. Confirme o e-mail enviado pelo Supabase e depois entre para concluir o cadastro da adega.'
@@ -391,8 +396,14 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
   );
 
   return (
-    <div className="min-h-dvh bg-neutral-950 text-white relative overflow-x-hidden">
-      <Analytics />
+    <div className="min-h-dvh bg-neutral-950 text-white relative overflow-x-hidden"
+      onClick={event => {
+        if (!publicAnalyticsView || event.defaultPrevented || !(event.target instanceof Element)) return;
+        const link = event.target.closest<HTMLAnchorElement>('a[href]');
+        const conversion = link && contactConversion(link.href);
+        if (conversion) sendPublicConversion(conversion);
+      }}>
+      {publicAnalyticsView && analyticsConsent === 'granted' && <Analytics beforeSend={event => sanitizeAnalyticsEvent(event)} />}
       <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_top_left,rgba(245,158,11,0.12),transparent_35%),radial-gradient(circle_at_bottom_right,rgba(120,53,15,0.16),transparent_30%)]"/>
       <header className="relative z-20 border-b border-white/5 bg-black/65 backdrop-blur-xl sticky top-0">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4">
@@ -429,6 +440,7 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
 
       {view === 'LANDING' && (
         <main className="relative z-10">
+          <h1 className="sr-only">Sistema PDV e gestão para adegas</h1>
           {canDisplayBanner(overlayBanner)?<LandingBanner banner={overlayBanner} onAction={action=>action==='demo'?onDemo():navigateView('REGISTER')}/>:(
           <section className="relative border-b border-white/5 bg-black" aria-label="Apresentação ADEGA PRO">
             <div className="relative w-full mx-auto overflow-hidden">
@@ -442,7 +454,7 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
                   height="573"
                   loading="eager"
                   fetchPriority="high"
-                  decoding="sync"
+                  decoding="async"
                   onError={(event) => {
                     event.currentTarget.style.display = 'none';
                     event.currentTarget.parentElement?.parentElement?.classList.add('min-h-[420px]');
@@ -567,6 +579,8 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
                 <img
                   src={heroImage}
                   alt="Tela real do sistema ADEGA PRO com PDV, caixa e recursos de gestão"
+                  width="1400"
+                  height="573"
                   className="block w-full h-auto"
                   loading="lazy"
                   decoding="async"
@@ -863,6 +877,13 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
 
       <footer className="relative z-10 border-t border-neutral-800 bg-black">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 py-10">
+          {publicAnalyticsView && (
+            <section aria-label="Preferências de métricas" className="mb-6 flex flex-wrap items-center gap-3 text-xs text-neutral-300">
+              <span>Métricas opcionais de uso e de conversão.</span>
+              <button type="button" disabled={analyticsConsent === 'granted'} className="underline disabled:no-underline" onClick={() => updateAnalyticsConsent(setAnalyticsConsent(true))}>Permitir métricas</button>
+              <button type="button" disabled={analyticsConsent === 'denied'} className="underline disabled:no-underline" onClick={() => updateAnalyticsConsent(setAnalyticsConsent(false))}>Não permitir métricas</button>
+            </section>
+          )}
           <section aria-label="Plataformas disponíveis" className="flex flex-wrap items-center justify-center gap-x-7 gap-y-4 pb-8 mb-8 border-b border-white/10 text-xs text-neutral-300">
               <span className="flex items-center gap-2"><img src="/platform-icons/chrome.svg" alt="" width="22" height="22"/>Versão navegador</span>
               <span className="flex items-center gap-2"><img src="/platform-icons/windows11.svg" alt="" width="22" height="22"/>Windows</span>
