@@ -6,6 +6,8 @@ export function startPublicVisitTracking(path: string): () => void {
     visitor = localStorage.getItem('adega_pro_public_visitor_key') || crypto.randomUUID();
     localStorage.setItem('adega_pro_public_visitor_key', visitor);
   } catch { visitor = `visitor-${Date.now()}-${Math.random().toString(36).slice(2)}`; }
+  let referrer: string | null = null;
+  try { if (document.referrer) referrer = new URL(document.referrer).origin; } catch { /* omit malformed referrers */ }
   let pending = false;
   let stopped = false;
   const dedupeKey = `adega_pro_visit_sent:${path}`;
@@ -18,7 +20,7 @@ export function startPublicVisitTracking(path: string): () => void {
     try {
       const response = await fetch('/api/track-visit', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
-        body: JSON.stringify({ visitor_key: visitor, request_path: path, referrer: document.referrer || null, event: pageview ? 'pageview' : 'heartbeat' })
+        body: JSON.stringify({ visitor_key: visitor, request_path: path, referrer, event: pageview ? 'pageview' : 'heartbeat' })
       });
       if (response.ok && pageview) { try { sessionStorage.setItem(dedupeKey, String(Date.now())); } catch { /* storage unavailable */ } }
     } catch { /* analytics must not interrupt registration or navigation */ }
