@@ -28,3 +28,8 @@ Bebidas, mercado, cafeteria, padaria, lanchonete/restaurante e hortifruti podem 
 - YZY: https://www.yzydigital.com.br/parceiros — acesso de parceria e conciliação por IDs oficiais. Qualquer antecipação é decisão explícita do titular depois da exibição das condições; não automatizar contratação/adiantamento.
 
 O catálogo de prontidão e checklist implementados na tela de integrações são deliberadamente não ativos, não alteram as configurações existentes e não recebem segredos. A integração homologada fica bloqueada até entrega oficial de credencial e contratos por parceiro. Não se criam contas, não se enviam pedidos externos nem cobranças, não se emitem notas nem se antecipam recebíveis. Não há alterações de banco, licença ou planos nesta entrega.
+
+## Fase 2: documentos persistentes e catálogo por link
+- Banco: histórico privado de orçamento/pedido, sessão de operador + permissão de venda, tenant/loja ativos e licença válida, totais consultados do catálogo pelo servidor. Rascunho → aceite manual → pedido derivado; cancelamento sem alterar estoque, caixa, pagamentos ou notas. Últimos 100 no painel.
+- Catálogo: publicação explícita por operador com permissão de editar produtos; link não indexável com token aleatório no fragmento, válido 30 dias, revogável, no máximo 10 ativos e 100 produtos por link. Só nome comercial, nome de produto, marca, apresentação, unidade, preço e moeda. Sem checkout.
+- Teste isolado PostgreSQL/PGlite verifica preços, idempotência, estados, isolamento de loja e tenant, sessão, revogação e lista de campos públicos. Nenhum catálogo real foi publicado no teste.

@@ -2,6 +2,7 @@ import { applyPageSeo } from './seo/applyPageSeo';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
+import { PublicCatalogPage } from './components/products/PublicCatalogPage';
 import { OperatorPinRecoveryPage } from './components/auth/OperatorPinRecoveryPage';
 import { LanguageProvider } from './i18n/Language';
 import './index.css';
@@ -11,7 +12,7 @@ applyPageSeo();
 window.addEventListener('popstate', applyPageSeo);
 
 // Register Service Worker for offline POS operations
-registerSW({
+if (window.location.pathname !== '/catalogo') registerSW({
   immediate: true,
   onNeedRefresh() {
     console.log('[ADEGA PRO SW] Nova versão disponível. Atualizando automaticamente...');
@@ -25,6 +26,6 @@ const isOperatorPinRecovery = window.location.pathname === '/recuperar-pin';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <LanguageProvider>{isOperatorPinRecovery ? <OperatorPinRecoveryPage /> : <App />}</LanguageProvider>
+    <LanguageProvider>{window.location.pathname === '/catalogo' ? <PublicCatalogPage/> : isOperatorPinRecovery ? <OperatorPinRecoveryPage /> : <App />}</LanguageProvider>
   </StrictMode>,
 );

@@ -67,7 +67,7 @@ export function lineTotal(p: DocumentProduct, quantity: number) {
  return Math.round((Math.round(p.salePrice*100)/100*quantity+Number.EPSILON)*100);
 }
 
-export function buildCommercialDraft(kind: CommercialDocumentKind, selection: Selection[], currency: OperatingCurrency, storeName: string, reference: string, issuedAt=new Date()): string {
+export function buildCommercialDraft(kind: CommercialDocumentKind, selection: Selection[], currency: OperatingCurrency, storeName: string, reference: string, issuedAt=new Date(), saved?:{id:string;status:'DRAFT'|'CONFIRMED'|'CANCELLED'}): string {
  const valid = new Set(validateProducts(selection.map(s=>s.product)).map(p=>p.id));
  if(!selection.length)throw new Error('Selecione pelo menos um produto ativo.');
  const seen=new Set<string>();
@@ -79,5 +79,5 @@ export function buildCommercialDraft(kind: CommercialDocumentKind, selection: Se
    return '<tr><td>'+html(p.name)+' <small>('+html(p.unit)+')</small></td><td>'+html(q.toLocaleString('pt-BR'))+'</td><td class="amount">'+html(formatOperatingMoney(p.salePrice,currency))+'</td><td class="amount">'+html(formatOperatingMoney(total/100,currency))+'</td></tr>';
  });
  const label=kind==='quote'?'Orçamento comercial':'Pedido preliminar';
- return documentShell(label,'<h1>'+label+'</h1><p>'+html(storeName)+'</p><p class="muted">Rascunho · '+html(issuedAt.toLocaleDateString('pt-BR'))+(reference.trim()?' · Ref. '+html(reference.trim().slice(0,100)):'')+'</p><table><thead><tr><th>Produto</th><th>Qtd.</th><th class="amount">Unitário</th><th class="amount">Subtotal</th></tr></thead><tbody>'+lines.join('')+'</tbody></table><div class="total">Total proposto: '+html(formatOperatingMoney(cents/100,currency))+'</div>','Documento não fiscal. Não confirma venda, pagamento, reserva de estoque ou expedição. O operador deve confirmar disponibilidade e registrar a venda no PDV após aceite.');
+ return documentShell(label,'<h1>'+label+'</h1><p>'+html(storeName)+'</p><p class="muted">'+html(saved?(saved.status==='CONFIRMED'?'Aceite manual registrado':saved.status==='CANCELLED'?'Cancelado':'Rascunho registrado')+' · '+saved.id.slice(0,8):'Rascunho')+' · '+html(issuedAt.toLocaleDateString('pt-BR'))+(reference.trim()?' · Ref. '+html(reference.trim().slice(0,100)):'')+'</p><table><thead><tr><th>Produto</th><th>Qtd.</th><th class="amount">Unitário</th><th class="amount">Subtotal</th></tr></thead><tbody>'+lines.join('')+'</tbody></table><div class="total">Total proposto: '+html(formatOperatingMoney(cents/100,currency))+'</div>','Documento não fiscal. Não confirma venda, pagamento, reserva de estoque ou expedição. O operador deve confirmar disponibilidade e registrar a venda no PDV após aceite.');
 }
