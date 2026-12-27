@@ -8,7 +8,7 @@ test('confirmed-session onboarding follows the same email and not another userâ€
  expect(pendingOnboardingFor({email:'new@example.test',user_metadata:{}},form)).toEqual(form);
 });
 test('monthly interest is an unbilled request, and trial creation is atomic and constrained',()=>{
- const sql=readFileSync('supabase/migrations/20261227030500_direct_signup_trial.sql','utf8');
+ const sql=readFileSync('supabase/migrations/20261227030511_direct_signup_trial.sql','utf8');
  expect(sql).toContain("pg_catalog.pg_advisory_xact_lock");
  expect(sql).toContain("u.email_confirmed_at is not null");
  expect(sql).toContain("v_trial_end timestamptz := pg_catalog.now() + interval '30 days'");
