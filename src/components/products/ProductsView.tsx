@@ -275,7 +275,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ appMode = 'DEMO' }) 
         </div>
       )}
 
-      <CommercialDocumentsPanel products={products} storeName={documentStore} disabled={Boolean(loadError)||!documentStore} />
+      <CommercialDocumentsPanel products={products} storeName={documentStore} disabled={Boolean(loadError)||!documentStore} production={appMode==='PRODUCTION'} />
 
       {/* Filter and Search Bar */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">

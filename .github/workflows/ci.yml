@@ -33,3 +33,6 @@ jobs:
 
       - name: Tests
         run: bun test
+
+      - name: Test commercial persistence in isolated Postgres
+        run: bun run test:commercial-db
