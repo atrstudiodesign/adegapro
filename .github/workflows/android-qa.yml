@@ -1,0 +1,52 @@
+name: ADEGA PRO Android QA
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['android/**','public/pwa-512x512.png','.github/workflows/android-qa.yml']
+  push:
+    branches: [main]
+    paths: ['android/**','public/pwa-512x512.png','.github/workflows/android-qa.yml']
+permissions:
+  contents: read
+concurrency:
+  group: adega-android-qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: SDK 36
+        run: |
+          test -n "$ANDROID_HOME"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Build and lint
+        working-directory: android
+        run: gradle --no-daemon :app:lintDebug :app:assembleDebug :app:bundleRelease
+      - name: Verify package and checksums
+        run: |
+          mkdir -p qa-artifacts
+          cp android/app/build/outputs/apk/debug/app-debug.apk qa-artifacts/ADEGA-PRO-Android-QA-debug.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab qa-artifacts/ADEGA-PRO-Android-QA-unsigned.aab
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs qa-artifacts/ADEGA-PRO-Android-QA-debug.apk > qa-artifacts/debug-signing.txt
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging qa-artifacts/ADEGA-PRO-Android-QA-debug.apk > qa-artifacts/package.txt
+          grep -F "package: name='br.com.atrstudio.adegapro'" qa-artifacts/package.txt
+          grep -F "application-label:'ADEGA PRO'" qa-artifacts/package.txt
+          cd qa-artifacts
+          sha256sum *.apk *.aab > SHA256SUMS.txt
+          wc -c *.apk *.aab > SIZES.txt
+          cat SHA256SUMS.txt SIZES.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ADEGA-PRO-Android-QA
+          path: qa-artifacts/
+          if-no-files-found: error
+          retention-days: 30
