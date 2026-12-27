@@ -18,6 +18,7 @@ export function pageMetadata(path) {
   description: 'Consulte as condições de fidelidade, indicações, benefícios e aceite do ADEGA PRO.',
   canonical: SITE_ORIGIN + path, robots: 'index, follow'
  };
+ if (path === '/documentos-legais') return {title:'Documentos legais e transparência — ADEGA PRO',description:'Termos, política de privacidade, assinaturas, cancelamento, licença e condições comerciais do Adega Pro.',canonical:null,robots:'noindex, nofollow'};
  if (path === '/catalogo') return {title:'Catálogo compartilhado — ADEGA PRO',description:'Catálogo comercial compartilhado por link.',canonical:null,robots:'noindex, nofollow'};
  return {title: 'Acesso ao ADEGA PRO', description: 'Área de acesso do ADEGA PRO.', canonical: null, robots: 'noindex, nofollow'};
 }

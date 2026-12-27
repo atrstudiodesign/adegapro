@@ -14,7 +14,7 @@ test('Initial HTML exposes one correct canonical and never indexes restricted ro
  const base=await readFile('index.html','utf8');
  const promo=renderPageMetadata(base,'/promocao');
  assert.equal((promo.match(/rel="canonical"/g)||[]).length,1);assert.match(promo,/href="https:\/\/adegapro.vercel.app\/promocao"/);assert.match(promo,/<title>Promoção Adega Pro \| Planos e condições de adesão<\/title>/);assert.doesNotMatch(promo,/01\/01\/2027/);
- for(const path of ['/atr-control','/entrar','/cadastro','/vendedor','/vendedor/cadastro','/recuperar-pin','/comprovante/test']){
+ for(const path of ['/atr-control','/entrar','/cadastro','/vendedor','/vendedor/cadastro','/recuperar-pin','/comprovante/test','/documentos-legais','/catalogo']){
  const html=renderPageMetadata(base,path);assert.match(html,/name="robots" content="noindex, nofollow"/);assert.doesNotMatch(html,/rel="canonical"/);
  }
 });
@@ -31,7 +31,9 @@ test('All static rewrites resolve to pages with the correct asset references',as
    assert.match(html,/href="\/politica-comercial\.css(?:\?[^"]*)?"/);
    assert.match(html,/name="robots" content="noindex,follow"/);
    for(const match of html.matchAll(/(?:src|href)="(\/[^"]+)"/g)){
-    await readFile('dist'+new URL(match[1],'https://adegapro.vercel.app').pathname);
+    const pathname=new URL(match[1],'https://adegapro.vercel.app').pathname;
+    const destination=config.rewrites.find(r=>r.source===pathname)?.destination||pathname;
+    await readFile('dist'+destination);
    }
    continue;
   }

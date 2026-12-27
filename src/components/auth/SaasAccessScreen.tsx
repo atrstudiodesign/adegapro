@@ -14,7 +14,7 @@ import { contactConversion, readAnalyticsConsent, sanitizeAnalyticsEvent, sendPu
 import {
   ArrowRight, BarChart3, Boxes, CheckCircle2, Eye, EyeOff, LockKeyhole,
   Mail, Phone, ShieldCheck, ShoppingCart, Sparkles, Store, UserRound, WalletCards, PlayCircle,
-  PackageCheck, TrendingUp, Truck, CreditCard, Smartphone, Zap, BadgeCheck, Gift, UserPlus, Handshake, Banknote, FileCheck2, Database, KeyRound
+  PackageCheck, TrendingUp, Truck, CreditCard, Smartphone, Zap, BadgeCheck, Gift, UserPlus, Handshake, Banknote, FileCheck2, Database, KeyRound, Barcode, Globe2, ClipboardList, Cable
 } from 'lucide-react';
 import { supabase } from '../../services/supabase';
 import { completePendingOnboarding } from '../../services/directOnboarding';
@@ -375,7 +375,7 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
   };
 
   if (legalDoc) {
-    return <LegalCenter active={legalDoc} onSelect={setLegalDoc} onBack={() => setLegalDoc(null)} />;
+    return <LegalCenter publicAccess active={legalDoc} onSelect={setLegalDoc} onBack={() => setLegalDoc(null)} />;
   }
 
   const Feature = ({icon:Icon,title,desc}:{icon:any;title:string;desc:string}) => (
@@ -501,6 +501,10 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
               <Feature icon={UserRound} title="Clientes & fiado" desc="Cadastro, limite, histórico e cobrança organizada."/>
               <Feature icon={BarChart3} title="Relatórios" desc="Vendas, desempenho, auditoria e visão da operação."/>
               <Feature icon={ShieldCheck} title="Segurança" desc="Multiempresa, operadores, permissões e trilha de auditoria."/>
+              <Feature icon={Barcode} title="Etiquetas de produtos" desc="Gere etiquetas em lote com preço e código EAN ou UPC válido. Imprima ou baixe o documento; confira a compatibilidade da impressora."/>
+              <Feature icon={Globe2} title="Catálogo online por link" desc="Escolha os produtos e publique um link revogável, válido por até 30 dias. Mostra preço e informações comerciais, sem checkout ou estoque público."/>
+              <Feature icon={FileCheck2} title="Orçamentos comerciais" desc="Registre e consulte orçamentos com preços calculados no servidor, referência, aceite manual e cancelamento, com histórico por loja."/>
+              <Feature icon={ClipboardList} title="Pedidos preliminares" desc="Crie pedidos ou transforme um orçamento confirmado em pedido, sem movimentar caixa ou estoque. Confirme a venda no PDV."/>
             </div>
           </section>
 
@@ -555,11 +559,11 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
               <div>
                 <div className="text-amber-400 text-[10px] font-black uppercase tracking-[.2em]">Sistema real</div>
                 <h2 className="text-3xl sm:text-4xl font-black mt-2">Veja o ADEGA PRO funcionando de verdade.</h2>
-                <p className="text-sm text-neutral-400 mt-4 leading-relaxed">Interface real do sistema: PDV, caixa, estoque, financeiro, clientes e operação centralizados. Sem mockups de produtos inventados nesta seção.</p>
+                <p className="text-sm text-neutral-400 mt-4 leading-relaxed">Interface real do sistema: PDV, caixa, estoque, financeiro, clientes e operação centralizados. No ambiente de produção, o menu Produtos reúne etiquetas, catálogo, orçamentos e pedidos, conforme as permissões.</p>
                 <div className="mt-6 space-y-3 text-sm text-neutral-300">
                   <div className="flex gap-2"><BadgeCheck size={17} className="text-amber-400"/> PDV completo e abertura de caixa</div>
                   <div className="flex gap-2"><BadgeCheck size={17} className="text-amber-400"/> Estoque e operação integrados</div>
-                  <div className="flex gap-2"><BadgeCheck size={17} className="text-amber-400"/> Financeiro e indicadores em tempo real</div>
+                  <div className="flex gap-2"><BadgeCheck size={17} className="text-amber-400"/> Financeiro e indicadores da loja</div><div className="flex gap-2"><BadgeCheck size={17} className="text-amber-400"/> Pré-venda organizada sem alterar estoque ou caixa</div>
                 </div>
                 <div className="mt-7 flex flex-wrap gap-3">
                   <button onClick={onDemo} className="px-5 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-neutral-950 font-black text-sm flex items-center gap-2"><PlayCircle size={17}/>Acessar demonstração</button>
@@ -582,11 +586,15 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
 
           <section id="integracoes" className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
             <div className="grid lg:grid-cols-[.9fr_1.1fr] gap-10 items-center">
-              <div><div className="text-amber-400 text-[10px] font-black uppercase tracking-[.2em]">Ecossistema conectado</div><h2 className="text-3xl sm:text-4xl font-black mt-2">Pagamentos, delivery e automações preparados para integração.</h2><p className="text-sm text-neutral-400 mt-4 leading-relaxed">O ADEGA PRO possui base de webhooks e conectores para integrar provedores reais. Cada integração é ativada somente após configuração e homologação do estabelecimento.</p></div>
+              <div><div className="text-amber-400 text-[10px] font-black uppercase tracking-[.2em]">Ecossistema conectado</div><h2 className="text-3xl sm:text-4xl font-black mt-2">Pagamentos, delivery e automações preparados para integração.</h2><p className="text-sm text-neutral-400 mt-4 leading-relaxed">O ADEGA PRO possui base de configuração e webhooks. O PDV registra pagamentos externos; nenhum parceiro é considerado conectado só por constar no painel. A integração automática depende de credenciamento, autorização, implementação e homologação por estabelecimento.</p></div>
               <div className="grid sm:grid-cols-2 gap-3">
-                {[['iFood','Delivery e catálogo','bg-red-600',Smartphone],['Asaas','PIX, cobrança e recorrência','bg-blue-700',CreditCard],['PagSeguro','Cartão e pagamentos','bg-emerald-700',CreditCard],['Mercado Pago','PIX e pagamentos digitais','bg-sky-700',Zap]].map(([name,desc,bg,I]:any)=><div key={name} className="p-4 rounded-2xl bg-neutral-900 border border-neutral-800 flex items-center gap-4"><div className={`w-11 h-11 rounded-xl ${bg} grid place-items-center text-white font-black`}><I size={19}/></div><div><div className="font-black">{name}</div><div className="text-[10px] text-neutral-500 mt-1">{desc}</div><div className="text-[9px] text-amber-400 mt-2 uppercase font-bold">Integração sob configuração</div></div></div>)}
+                {[['iFood','Delivery e catálogo','bg-red-600',Smartphone],['Asaas','PIX, cobrança e recorrência','bg-blue-700',CreditCard],['PagSeguro','Cartão e pagamentos','bg-emerald-700',CreditCard],['Mercado Pago','PIX e pagamentos digitais','bg-sky-700',Zap]].map(([name,desc,bg,I]:any)=><div key={name} className="p-4 rounded-2xl bg-neutral-900 border border-neutral-800 flex items-center gap-4"><div className={`w-11 h-11 rounded-xl ${bg} grid place-items-center text-white font-black`}><I size={19}/></div><div><div className="font-black">{name}</div><div className="text-[10px] text-neutral-500 mt-1">{desc}</div><div className="text-[9px] text-amber-400 mt-2 uppercase font-bold">Configuração / homologação pendente</div></div></div>)}
               </div>
             </div>
+            <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Integrações em preparação">
+              {[['TecnoSign','Certificação digital','Certificado não emite nota fiscal por si só.',ShieldCheck],['Stone Connect','Maquininha / POS','Pagamento integrado exige conta, terminal e homologação.',CreditCard],['Tefway','TEF multiadquirente','Depende de credenciamento e terminal compatível.',Cable],['YZY','Conciliação e recebíveis','Antecipação depende de parceria, elegibilidade e aceite específico.',WalletCards]].map(([name,title,desc,I]:any)=><article key={name} className="p-4 rounded-2xl bg-neutral-900 border border-neutral-800"><I size={20} className="text-amber-400"/><div className="mt-3 text-sm font-black">{name} · {title}</div><span className="mt-2 inline-block rounded-full border border-amber-700/50 bg-amber-950/20 px-2 py-1 text-[10px] uppercase font-bold text-amber-300">Não homologado</span><p className="mt-2 text-xs text-neutral-400">{desc}</p></article>)}
+            </div>
+            <p className="mt-4 text-xs leading-relaxed text-neutral-400">Preparação e checklist técnico disponíveis na área de integrações. Não há promessa de parceria comercial ativa, emissão de NF-e/NFC-e autorizada, pagamento automático na maquininha ou antecipação integrada. Consulte as condições de cada provedor.</p>
           </section>
 
           <section className="border-y border-white/5 bg-gradient-to-br from-amber-950/30 via-neutral-950 to-neutral-950">
@@ -672,9 +680,12 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
 
           <section id="novidades" className="border-y border-white/5 bg-neutral-900/30">
             <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
-              <div className="text-center max-w-3xl mx-auto"><div className="text-amber-400 text-[10px] font-black uppercase tracking-[.2em]">Novidades & updates</div><h2 className="text-3xl sm:text-4xl font-black mt-2">O sistema evolui junto com a operação.</h2><p className="text-sm text-neutral-400 mt-3">Atualizações recentes priorizam rastreabilidade, estoque, caixa, RH, segurança multi-loja e produtividade no PDV.</p></div>
+              <div className="text-center max-w-3xl mx-auto"><div className="text-amber-400 text-[10px] font-black uppercase tracking-[.2em]">Novidades & updates</div><h2 className="text-3xl sm:text-4xl font-black mt-2">O sistema evolui junto com a operação.</h2><p className="text-sm text-neutral-400 mt-3">Atualizações recentes incluem etiquetas, catálogo por link e pré-venda com histórico, além de rastreabilidade, estoque, caixa e segurança multi-loja.</p></div>
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3 mt-8">
                 {[
+                  ['Catálogo online por link','Publicação opcional de produtos selecionados, com prazo de até 30 dias, revogação e sem checkout.'],
+                  ['Orçamentos e pedidos','Histórico por loja, aceite manual e pedido derivado do orçamento. Não registra pagamento ou reserva de estoque.'],
+                  ['Etiquetas','Impressão e download de etiquetas 50×42 mm com identificação e código EAN/UPC válido.'],
                   ['Caixa por turno','Histórico de sessões com operador, vendas, recebimentos, sangrias, suprimentos e conferência do fechamento.'],
                   ['Estoque inteligente','Validade por lote, FEFO, giro, itens estacionados, estoque mínimo e sugestão de reposição por loja.'],
                   ['Operação multi-loja','Estoque, caixa, vendas e financeiro separados por unidade, com visão administrativa identificando a origem.'],
@@ -700,6 +711,11 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
                   ['Existe controle de validade?','Sim. O estoque possui recursos de validade por lote, alertas e apoio à saída FEFO para priorizar itens que vencem primeiro.'],
                   ['Há backup?','Clientes em produção possuem ferramenta de exportação e validação de backup. Restaurações não devem sobrescrever a produção automaticamente sem conferência.'],
                   ['Como funcionam atualizações?','Novas versões podem exibir um aviso não bloqueante após o login com as principais mudanças. Recursos podem ser liberados conforme plano, configuração e estágio de homologação.'],
+                  ['Como publico um catálogo online?','No menu Produtos, Ferramentas comerciais, selecione itens ativos e confirme a publicação. O link é revogável e vale por até 30 dias; não recebe compra ou pagamento.'],
+                  ['Orçamento ou pedido já é venda?','Não. O sistema registra pré-venda e aceite manual; a venda é confirmada à parte no PDV após conferir disponibilidade e preço.'],
+                  ['O Adega Pro emite nota fiscal ou processa cartão automaticamente?','O comprovante do PDV não é nota fiscal. A automação fiscal e os novos parceiros de pagamento dependem de credenciamento, configuração e homologação reais.'],
+                  ['Quando acaba o teste grátis?','São 30 dias após confirmar o e-mail e concluir o cadastro direto. Sem cobrança automática. A continuidade e eventual fidelidade exigem contratação expressa.'],
+                  ['Como posso cancelar?','Solicite pelo suporte ou pelos canais oficiais da ATR Studio indicados nos documentos legais. As condições seguem o contrato e direitos aplicáveis. O teste gratuito não gera fidelidade ou cobrança automática.'],
                   ['Onde encontro ajuda para usar o sistema?','Após entrar, acesse Suporte ATR Studio. A seção Como usar o Adega Pro apresenta o fluxo básico de venda, caixa, estoque, clientes, gestão e segurança.'],
                   ['Os dados ficam separados entre empresas?','O sistema usa contexto de tenant, loja, autenticação e políticas de acesso para restringir os dados ao escopo autorizado.'],
                   ['Posso cadastrar mais de uma loja?','Sim, conforme o ambiente e plano habilitados. Cada unidade mantém sua operação separada e o administrador autorizado pode alternar entre elas.']
@@ -721,7 +737,7 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
                 <button onClick={()=>navigateView('REGISTER','MONTHLY')} className="mt-4 py-3 px-5 rounded-xl bg-amber-400 text-neutral-950 font-black">Começar 30 dias grátis</button>
               </div>}
               <div className="grid md:grid-cols-2 gap-4 mt-9">
-                <div className="p-6 rounded-3xl bg-gradient-to-br from-red-950/70 to-neutral-900 border border-red-800/50"><div className="text-xs font-black uppercase tracking-[.2em] text-red-200">Assinatura mensal</div><div className="mt-4 text-5xl font-black">{'R$ 149'}<span className="text-sm text-neutral-400">/mês</span></div><div className="mt-5 text-xs text-neutral-300 space-y-2">{['PDV completo','Estoque e compras','Clientes e fiado','Financeiro e relatórios','Atualizações constantes','Suporte especializado'].map(x=><div key={x} className="flex gap-2"><CheckCircle2 size={14} className="text-emerald-400"/>{x}</div>)}</div><button onClick={()=>navigateView('REGISTER')} className="mt-6 w-full py-3.5 rounded-xl bg-white text-neutral-950 font-black text-sm">Começar 30 dias grátis</button></div>
+                <div className="p-6 rounded-3xl bg-gradient-to-br from-red-950/70 to-neutral-900 border border-red-800/50"><div className="text-xs font-black uppercase tracking-[.2em] text-red-200">Assinatura mensal</div><div className="mt-4 text-5xl font-black">{'R$ 149'}<span className="text-sm text-neutral-400">/mês</span></div><div className="mt-5 text-xs text-neutral-300 space-y-2">{['PDV completo','Estoque e compras','Clientes e fiado','Financeiro e relatórios','Etiquetas e catálogo por link','Orçamentos e pedidos preliminares','Atualizações constantes','Suporte especializado'].map(x=><div key={x} className="flex gap-2"><CheckCircle2 size={14} className="text-emerald-400"/>{x}</div>)}</div><button onClick={()=>navigateView('REGISTER')} className="mt-6 w-full py-3.5 rounded-xl bg-white text-neutral-950 font-black text-sm">Começar 30 dias grátis</button></div>
                 <div className="p-6 rounded-3xl bg-gradient-to-br from-amber-950/50 to-neutral-900 border border-amber-700/40"><div className="text-xs font-black uppercase tracking-[.2em] text-amber-300">Fidelização + Personalização</div><div className="mt-4 text-5xl font-black text-amber-300">{'R$ 349'}* <span className="text-sm text-neutral-400">em pagamento único</span></div><p className="mt-2 text-xs text-neutral-300">* Inclui 6 meses sem mensalidade a partir da ativação. Se optar por continuar: mais 6 meses a {'R$ 74,50'}/mês.</p><div className="mt-5 text-xs text-neutral-300 space-y-2">{['Configuração da operação','Identidade da adega','Ajustes específicos','Treinamento e implantação','Integrações orçadas separadamente'].map(x=><div key={x} className="flex gap-2"><CheckCircle2 size={14} className="text-amber-400"/>{x}</div>)}</div><button type="button" onClick={()=>{setView('POLICY');window.history.pushState({}, '', '/politica-fidelidade-indicacoes');window.scrollTo({top:0});}} className="mt-4 w-full py-3 rounded-xl border border-amber-700/50 text-amber-300 font-black text-xs">Ver política de fidelidade e indicações</button><a href="https://wa.me/5511939026928?text=Olá%2C%20quero%20saber%20mais%20sobre%20a%20implantação%20do%20ADEGA%20PRO." target="_blank" rel="noreferrer" className="mt-6 w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm flex items-center justify-center gap-2">Falar no WhatsApp <ArrowRight size={16}/></a></div>
               </div>
               <div className="mt-6 text-center">
@@ -883,7 +899,7 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
             <div className="md:col-span-1"><img src="/adega-pro-brand.svg" alt="ADEGA PRO" className="h-12 w-auto"/><p className="text-xs text-neutral-500 mt-3 leading-relaxed">Gestão profissional para adegas, conveniências e operações de bebidas.</p></div>
             <div><div className="text-xs font-black text-white mb-3">ADEGA PRO</div><div className="space-y-2 text-xs text-neutral-500"><button onClick={()=>navigateMarketing('/recursos')} className="block hover:text-amber-400">Recursos</button><button onClick={()=>navigateMarketing('/integracoes')} className="block hover:text-amber-400">Integrações</button><button onClick={()=>navigateMarketing('/planos')} className="block hover:text-amber-400">Planos</button><button onClick={navigatePromotion} className="block text-amber-300 hover:text-amber-200">Promoção e descontos</button><a href="/politicacomercial" className="block py-1 text-sm font-bold text-amber-200 hover:text-amber-100">Política comercial</a><button onClick={()=>{setView('POLICY');window.history.pushState({}, '', '/politica-fidelidade-indicacoes');window.scrollTo({top:0});}} className="block hover:text-amber-400">Fidelidade & indicações</button><button onClick={()=>navigateView('LOGIN')} className="block hover:text-amber-400">Entrar</button></div></div>
             <div><div className="text-xs font-black text-white mb-3">PARCEIROS</div><div className="space-y-2 text-xs text-neutral-500"><a href="/vendedor" className="block hover:text-amber-400">Área do vendedor</a><a href="https://wa.me/5511939026928?text=Quero%20participar%20do%20programa%20de%20vendedores%20ADEGA%20PRO" target="_blank" rel="noreferrer" className="block hover:text-amber-400">Quero ser vendedor</a><span className="block">Comissões sujeitas à política vigente</span></div></div>
-            <div><div className="text-xs font-black text-white mb-3">LEGAL & SEGURANÇA</div><div className="space-y-2 text-xs text-neutral-500">{(Object.keys(LEGAL_DOCS) as LegalDocKey[]).filter(key => key !== 'sales_partner_policy').map(key=><button key={key} type="button" onClick={()=>setLegalDoc(key)} className="block hover:text-amber-400">{LEGAL_DOCS[key].shortTitle}</button>)}</div></div>
+            <div><div className="text-xs font-black text-white mb-3">LEGAL & SEGURANÇA</div><div className="space-y-2 text-xs text-neutral-500">{(Object.keys(LEGAL_DOCS) as LegalDocKey[]).filter(key => key !== 'sales_partner_policy').map(key=><a key={key} href={`/documentos-legais?doc=${key}`} className="block hover:text-amber-400">{LEGAL_DOCS[key].shortTitle}</a>)}</div></div>
           </div>
           <div className="mt-8 pt-5 border-t border-neutral-900 flex flex-col lg:flex-row gap-3 lg:items-center justify-between text-[11px] text-neutral-600"><span>© {new Date().getFullYear()} ADEGA PRO · Software de gestão · CNPJ 57.514.866/0001-38</span><span>Produto desenvolvido e mantido por <a href="https://atrstudio.com.br" target="_blank" rel="noreferrer" className="text-neutral-400 hover:text-amber-400">ATR Studio</a> · São Paulo/SP · Brasil</span></div>
         </div>
