@@ -51,6 +51,7 @@ import { CommercialAccessGate } from './components/auth/CommercialAccessGate';
 import { SaasAccessScreen } from './components/auth/SaasAccessScreen';
 import { AppMode, getAppMode, setAppMode } from './services/appMode';
 import { supabase } from './services/supabase';
+import { completePendingOnboarding } from './services/directOnboarding';
 import { LegalConsentGate } from './components/legal/LegalConsentGate';
 import { LegalCenter } from './components/legal/LegalCenter';
 import { LegalDocKey } from './legal/legalDocuments';
@@ -84,6 +85,7 @@ export default function App() {
   const [isLocked, setIsLocked] = useState<boolean>(false);
   const [appMode, setCurrentAppMode] = useState<AppMode>(() => getAppMode());
   const [saasReady, setSaasReady] = useState(false);
+  const [onboardingError,setOnboardingError] = useState(false);
   const [saasAuthenticated, setSaasAuthenticated] = useState(false);
   const [operatingContext, setOperatingContext] = useState<{storeId: string; currency: OperatingCurrency} | null>(null);
   const [operatingCurrencyError, setOperatingCurrencyError] = useState(false);
@@ -129,6 +131,21 @@ export default function App() {
     'LANDING'
   );
   const [commercialCleared, setCommercialCleared] = useState(false);
+  const [trialEndsAt,setTrialEndsAt] = useState<string|undefined>();
+  useEffect(()=>{
+    if(!commercialCleared || !trialEndsAt) return;
+    const at=Date.parse(trialEndsAt);
+    if(!Number.isFinite(at)) return;
+    let timer:number|undefined;
+    const check=()=>{
+      window.clearTimeout(timer);
+      if(Date.now()>=at){setCommercialCleared(false);setIsLocked(true);return;}
+      timer=window.setTimeout(check,Math.min(at-Date.now(),2_147_483_647));
+    };
+    check();
+    window.addEventListener('focus',check);
+    return()=>{window.clearTimeout(timer);window.removeEventListener('focus',check);};
+  },[commercialCleared,trialEndsAt]);
   const [featureAccess,setFeatureAccess]=useState<Record<string,boolean>>({});
   const [platformAdminRoute, setPlatformAdminRoute] = useState(() =>
     window.location.pathname === '/atr-control' || window.location.hash === '#/atr-control'
@@ -164,6 +181,11 @@ export default function App() {
       }
 
       const hasSession = Boolean(data.session);
+      if (data.session && !passwordRecovery) {
+        try { await completePendingOnboarding(data.session.user); }
+        catch { if (mounted) { setOnboardingError(true); setSaasReady(true); } return; }
+      }
+      if (!mounted) return;
       setSaasAuthenticated(hasSession);
       if (hasSession) {
         setAppMode('PRODUCTION');
@@ -181,6 +203,17 @@ export default function App() {
       if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
       if (!bootstrapComplete) return;
       const hasSession = Boolean(session);
+      if (session && event === 'SIGNED_IN') {
+        // Avoid executing a Supabase request inside its Auth listener lock.
+        window.setTimeout(() => {
+          void completePendingOnboarding(session.user).then(() => {
+            if (!mounted) return;
+            setSaasAuthenticated(true);
+            setOnboardingError(false);
+          }).catch(() => { if (mounted) setOnboardingError(true); });
+        },0);
+        return;
+      }
       setSaasAuthenticated(hasSession);
       if (!hasSession) { setLegalCleared(false); setCommercialCleared(false); }
       if (!hasSession && appMode === 'PRODUCTION') {
@@ -298,6 +331,14 @@ export default function App() {
     return <PartnerPortalScreen />;
   }
 
+  if (onboardingError) {
+    return <main className="min-h-screen grid place-items-center bg-neutral-950 text-white p-6" role="alert">
+      <section className="max-w-sm space-y-4"><h1 className="font-black">Cadastro ainda não concluído</h1><p>Não foi possível confirmar a empresa. Nenhuma cobrança foi criada.</p>
+      <button className="btn-primary" onClick={()=>window.location.reload()}>Tentar novamente</button>
+      <button className="block text-amber-300" onClick={()=>void supabase.auth.signOut().then(()=>window.location.replace('/entrar'))}>Sair da conta</button></section>
+    </main>;
+  }
+
   if (!saasReady) {
     return (
       <div className="min-h-screen bg-neutral-950 text-white grid place-items-center">
@@ -358,7 +399,7 @@ export default function App() {
   }
 
   if (saasAuthenticated && appMode === 'PRODUCTION' && legalCleared && !commercialCleared && !receiptHashId) {
-    return <CommercialAccessGate onAllowed={() => setCommercialCleared(true)} />;
+    return <CommercialAccessGate onAllowed={expiry => { setTrialEndsAt(expiry); setCommercialCleared(true); }} />;
   }
 
   // If a public customer opens the digital receipt URL

@@ -16,6 +16,7 @@ import {
   PackageCheck, TrendingUp, Truck, CreditCard, Smartphone, Zap, BadgeCheck, Gift, UserPlus, Handshake, Banknote, FileCheck2, Database, KeyRound
 } from 'lucide-react';
 import { supabase } from '../../services/supabase';
+import { completePendingOnboarding } from '../../services/directOnboarding';
 import { platformDb } from '../../services/platformDb';
 import { LegalCenter } from '../legal/LegalCenter';
 import { LEGAL_DOCS, LegalDocKey } from '../../legal/legalDocuments';
@@ -96,7 +97,7 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
     });
     return () => { alive = false; };
   }, [commercialView]);
-  const [campaignChoice, setCampaignChoice] = useState<CampaignChoice>('STANDARD');
+  const [campaignChoice, setCampaignChoice] = useState<CampaignChoice>('TRIAL');
   const [campaignAccepted, setCampaignAccepted] = useState(false);
   const selectOperatingCurrency = (value: string) => {
     if (!isOperatingCurrency(value)) return;
@@ -141,7 +142,7 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
     ));
   };
 
-  const navigateView = (next: View, selection: CampaignChoice = 'STANDARD') => {
+  const navigateView = (next: View, selection: CampaignChoice = 'TRIAL') => {
     if (next === 'REGISTER') {
       setCampaignChoice(selection);
       setCampaignAccepted(false);
@@ -224,21 +225,9 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
     setBusy(true);
     try {
       await checkRateLimit('login', email);
-      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (error) throw error;
-
-      const pendingRaw = localStorage.getItem('adega_pro_pending_onboarding');
-      if (pendingRaw) {
-        try {
-          const storeData = JSON.parse(pendingRaw);
-          const { error: bootstrapError } = await supabase.rpc('bootstrap_adega', { store_data: storeData });
-          if (bootstrapError && !String(bootstrapError.message).includes('already linked')) throw bootstrapError;
-          localStorage.removeItem('adega_pro_pending_onboarding');
-        } catch (bootstrapErr) {
-          console.error('Falha ao concluir onboarding:', bootstrapErr);
-          throw bootstrapErr;
-        }
-      }
+      await completePendingOnboarding(data.user);
 
       onAuthenticated();
     } catch (err:any) {
@@ -278,6 +267,23 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
     setBusy(true);
     try {
       await checkRateLimit('signup', register.email);
+      const onboarding = {
+        legal_name: register.legalName.trim(),
+        trade_name: register.tradeName.trim(),
+        cnpj: register.operatingCurrency === 'BRL' ? register.cnpj.trim() : '',
+        operating_currency: register.operatingCurrency,
+        phone: register.phone.trim(),
+        whatsapp: register.whatsapp.trim(),
+        email: register.email.trim(),
+        city: register.city.trim(),
+        state: register.state.trim(),
+        referral_code: referralCode || undefined,
+        commercial_interest: campaignChoice,
+        commercial_interest_accepted: campaignAccepted,
+        commercial_terms_version: ACQUISITION_CAMPAIGN.version
+      };
+
+
       const { data, error } = await supabase.auth.signUp({
         email: register.email.trim(),
         password: register.password,
@@ -286,6 +292,7 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
             full_name: register.ownerName.trim(),
             phone: register.phone.trim(),
             product: 'ADEGA PRO',
+            adega_onboarding: onboarding,
             ...(campaignChoice === 'STANDARD' ? {} : { acquisition_request: {
               campaign_id: ACQUISITION_CAMPAIGN.id,
               version: ACQUISITION_CAMPAIGN.version,
@@ -299,32 +306,15 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
       });
       if (error) throw error;
 
-      const onboarding = {
-        legal_name: register.legalName.trim(),
-        trade_name: register.tradeName.trim(),
-        cnpj: register.operatingCurrency === 'BRL' ? register.cnpj.trim() : '',
-        operating_currency: register.operatingCurrency,
-        phone: register.phone.trim(),
-        whatsapp: register.whatsapp.trim(),
-        email: register.email.trim(),
-        city: register.city.trim(),
-        state: register.state.trim(),
-        referral_code: referralCode || undefined
-      };
-      localStorage.setItem('adega_pro_pending_onboarding', JSON.stringify(onboarding));
 
       if (data.session) {
-        const { error: bootstrapError } = await supabase.rpc('bootstrap_adega', { store_data: onboarding });
-        if (bootstrapError && !String(bootstrapError.message).includes('already linked')) throw bootstrapError;
-        localStorage.removeItem('adega_pro_pending_onboarding');
-        localStorage.removeItem('adega_pro_referral_code');
-        sendPublicConversion('signup_success');
+        await completePendingOnboarding(data.user);
         onAuthenticated();
       } else {
-        if ((data.user?.identities?.length ?? 0) > 0) sendPublicConversion('signup_success');
+        // Only a created tenant with a confirmed session constitutes a successful signup.
         setMessage({
           type:'success',
-          text:'Conta criada. Confirme o e-mail enviado pelo Supabase e depois entre para concluir o cadastro da adega.'
+          text:'Confira o e-mail de confirmação e entre para concluir o cadastro. Seus 30 dias gratuitos começarão então, sem cobrança automática.'
         });
         navigateView('LOGIN');
         setEmail(register.email);
@@ -658,7 +648,7 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
                 </div>
               </div>
               <div className="grid sm:grid-cols-2 gap-3">
-                <Feature icon={Banknote} title="Assinatura" desc="R$ 49 por mensalidade de R$ 149 paga; R$ 30 por mensalidade promocional de R$ 74,90 paga."/>
+                <Feature icon={Banknote} title="Assinatura" desc="Comissões conforme o contrato de parceria e o recebimento confirmado. A nova oferta de fidelidade não gera comissão automática."/>
                 <Feature icon={TrendingUp} title="Personalizado" desc="Implantação de R$ 349: comissão única de R$ 75 após confirmação do pagamento integral."/>
                 <Feature icon={WalletCards} title="Repasse" desc="Modalidade imediata ou fechamento mensal, conforme cadastro e política vigente."/>
                 <Feature icon={FileCheck2} title="Rastreabilidade" desc="Lead, conversão, pagamento do cliente e comissão ficam registrados no painel do vendedor."/>
@@ -721,7 +711,7 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
 
           <section id="planos" className="border-t border-white/5 bg-gradient-to-b from-neutral-950 to-black">
             <div className="max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
-              <div className="text-center"><div className="text-amber-400 text-[10px] font-black uppercase tracking-[.2em]">Planos</div><h2 className="text-3xl sm:text-4xl font-black mt-2">Comece com uma operação profissional.</h2><p className="text-sm text-neutral-400 mt-3">Preços regulares abaixo. Os descontos temporários ficam na página exclusiva da promoção.</p></div>
+              <div className="text-center"><div className="text-amber-400 text-[10px] font-black uppercase tracking-[.2em]">Planos</div><h2 className="text-3xl sm:text-4xl font-black mt-2">Comece com uma operação profissional.</h2><p className="text-sm text-neutral-400 mt-3">Preços regulares abaixo. Os descontos e condições específicas ficam na página da promoção.</p></div>
               <div className="mx-auto mt-6 max-w-xl space-y-2 text-center">
                 <label className="inline-flex flex-wrap items-center justify-center gap-2 text-sm text-neutral-200">
                   {planCurrencyLabel(language)}
@@ -731,8 +721,14 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
                 </label>
                 <PlanCurrencyReference currency={register.operatingCurrency} rates={plan.rates} loading={plan.loading}/>
               </div>
+              {register.operatingCurrency==='BRL' && <div className="mt-9 rounded-3xl border border-amber-500/50 bg-amber-500/10 p-6 text-center">
+                <p className="text-xs font-black uppercase tracking-widest text-amber-300">Nova oferta · 12 meses de fidelidade</p>
+                <p className="mt-2 text-4xl font-black text-amber-300">R$ 29,90<span className="text-base text-neutral-300">/mês</span></p>
+                <p className="mt-2 text-sm text-neutral-300">Para novos contratos elegíveis: 12 mensalidades de R$ 29,90, total R$ 358,80. O teste grátis de 30 dias vem antes da contratação; sem cobrança automática.</p>
+                <button onClick={()=>navigateView('REGISTER','MONTHLY')} className="mt-4 py-3 px-5 rounded-xl bg-amber-400 text-neutral-950 font-black">Começar 30 dias grátis</button>
+              </div>}
               <div className="grid md:grid-cols-2 gap-4 mt-9">
-                <div className="p-6 rounded-3xl bg-gradient-to-br from-red-950/70 to-neutral-900 border border-red-800/50"><div className="text-xs font-black uppercase tracking-[.2em] text-red-200">Assinatura mensal</div><div className="mt-4 text-5xl font-black">{plan.price(regularPlanPrices.monthly)}<span className="text-sm text-neutral-400">/mês</span></div><div className="mt-5 text-xs text-neutral-300 space-y-2">{['PDV completo','Estoque e compras','Clientes e fiado','Financeiro e relatórios','Atualizações constantes','Suporte especializado'].map(x=><div key={x} className="flex gap-2"><CheckCircle2 size={14} className="text-emerald-400"/>{x}</div>)}</div><button onClick={()=>navigateView('REGISTER')} className="mt-6 w-full py-3.5 rounded-xl bg-white text-neutral-950 font-black text-sm">Começar agora</button></div>
+                <div className="p-6 rounded-3xl bg-gradient-to-br from-red-950/70 to-neutral-900 border border-red-800/50"><div className="text-xs font-black uppercase tracking-[.2em] text-red-200">Assinatura mensal</div><div className="mt-4 text-5xl font-black">{plan.price(regularPlanPrices.monthly)}<span className="text-sm text-neutral-400">/mês</span></div><div className="mt-5 text-xs text-neutral-300 space-y-2">{['PDV completo','Estoque e compras','Clientes e fiado','Financeiro e relatórios','Atualizações constantes','Suporte especializado'].map(x=><div key={x} className="flex gap-2"><CheckCircle2 size={14} className="text-emerald-400"/>{x}</div>)}</div><button onClick={()=>navigateView('REGISTER')} className="mt-6 w-full py-3.5 rounded-xl bg-white text-neutral-950 font-black text-sm">Começar 30 dias grátis</button></div>
                 <div className="p-6 rounded-3xl bg-gradient-to-br from-amber-950/50 to-neutral-900 border border-amber-700/40"><div className="text-xs font-black uppercase tracking-[.2em] text-amber-300">Fidelização + Personalização</div><div className="mt-4 text-5xl font-black text-amber-300">{plan.price(regularPlanPrices.setup)}* <span className="text-sm text-neutral-400">em pagamento único</span></div><p className="mt-2 text-xs text-neutral-300">* Inclui 6 meses sem mensalidade a partir da ativação. Se optar por continuar: mais 6 meses a {plan.price(regularPlanPrices.optionalMonthly)}/mês.</p><div className="mt-5 text-xs text-neutral-300 space-y-2">{['Configuração da operação','Identidade da adega','Ajustes específicos','Treinamento e implantação','Integrações orçadas separadamente'].map(x=><div key={x} className="flex gap-2"><CheckCircle2 size={14} className="text-amber-400"/>{x}</div>)}</div><button type="button" onClick={()=>{setView('POLICY');window.history.pushState({}, '', '/politica-fidelidade-indicacoes');window.scrollTo({top:0});}} className="mt-4 w-full py-3 rounded-xl border border-amber-700/50 text-amber-300 font-black text-xs">Ver política de fidelidade e indicações</button><a href="https://wa.me/5511939026928?text=Olá%2C%20quero%20saber%20mais%20sobre%20a%20implantação%20do%20ADEGA%20PRO." target="_blank" rel="noreferrer" className="mt-6 w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm flex items-center justify-center gap-2">Falar no WhatsApp <ArrowRight size={16}/></a></div>
               </div>
               <div className="mt-6 text-center">
@@ -820,17 +816,17 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
                 <label className="block text-sm font-bold">Como deseja começar?
                   <select value={campaignChoice} onChange={e=>{setCampaignChoice(e.target.value as CampaignChoice);setCampaignAccepted(false);}} className="block w-full mt-2 p-3 rounded-xl bg-neutral-900 border border-neutral-700 text-sm">
                     <option value="STANDARD">Plano padrão: {plan.price(regularPlanPrices.monthly)}/mês (preço regular{register.operatingCurrency !== 'BRL' && plan.rates[register.operatingCurrency] ? ', equivalente estimado' : ''})</option>
-                    <option value="TRIAL">Solicitar 30 dias gratuitos</option>
-                    {register.operatingCurrency === 'BRL' && campaignIsOpen() && <option value="MONTHLY">Mensal: R$ 74,90 na primeira; depois R$ 149/mês</option>}
+                    <option value="TRIAL">Iniciar 30 dias gratuitos</option>
+                    {register.operatingCurrency === 'BRL' && campaignIsOpen() && <option value="MONTHLY">Fidelidade: R$ 29,90/mês por 12 meses</option>}
                     {register.operatingCurrency === 'BRL' && campaignIsOpen() && <option value="PERSONALIZED">Personalizado: R$ 349 em pagamento único + 6 meses sem mensalidade</option>}
                   </select>
                 </label>
                 {(campaignChoice === 'MONTHLY' || campaignChoice === 'PERSONALIZED') && <label className="flex items-start gap-3 text-sm text-neutral-300">
                   <input type="checkbox" required checked={campaignAccepted} onChange={e=>setCampaignAccepted(e.target.checked)} className="mt-1"/>
-                  <span>{campaignChoice === 'PERSONALIZED' ? 'Li as regras da oferta: R$ 349 em pagamento único, com 6 meses sem mensalidade desde a ativação. Se eu optar por continuar, posso contratar mais 6 meses a R$ 74,50/mês.' : 'Li as regras e aceito a primeira mensalidade por R$ 74,90 e as seguintes por R$ 149/mês.'} Entendo que a oferta é limitada a 15 novas contratações e que minha solicitação depende da disponibilidade e da confirmação comercial da ATR Studio.</span>
+                  <span>{campaignChoice === 'PERSONALIZED' ? 'Li as regras da oferta: R$ 349 em pagamento único, com 6 meses sem mensalidade desde a ativação. Se eu optar por continuar, posso contratar mais 6 meses a R$ 74,50/mês.' : 'Li a oferta de R$ 29,90/mês com fidelidade de 12 meses (total R$ 358,80), após contratação expressa. Desejo receber a proposta comercial.'} Entendo que a oferta é limitada a 15 novas contratações e que minha solicitação depende da disponibilidade e da confirmação comercial da ATR Studio.</span>
                 </label>}
                 <PlanCurrencyReference currency={register.operatingCurrency} rates={plan.rates} loading={plan.loading}/>
-                <p className="text-sm text-neutral-400">Teste, vaga promocional e condições de cobrança são confirmados pela ATR Studio antes da ativação. Os preços promocionais são separados do plano padrão.</p>
+                <p className="text-sm text-neutral-400">O teste de 30 dias inicia após confirmar o e-mail e concluir o cadastro direto. Nenhuma cobrança ou fidelidade é ativada automaticamente. Ofertas dependem da contratação expressa.</p>
               </section>
               <section><h2 className="text-xs font-black text-amber-400 uppercase tracking-wider mb-3">Responsável pela conta</h2><div className="grid sm:grid-cols-2 gap-3">
                 <Field icon={UserRound} label="Nome completo *" value={register.ownerName} onChange={v=>setRegister({...register,ownerName:v})}/>

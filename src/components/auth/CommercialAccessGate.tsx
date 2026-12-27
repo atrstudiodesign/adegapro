@@ -3,13 +3,13 @@ import { BadgeCheck, LockKeyhole } from 'lucide-react';
 import { productionDb } from '../../services/productionDb';
 import { supabase } from '../../services/supabase';
 
-export const CommercialAccessGate:React.FC<{onAllowed:()=>void}>=({onAllowed})=>{
+export const CommercialAccessGate:React.FC<{onAllowed:(trialEndsAt?:string)=>void}>=({onAllowed})=>{
  const[state,setState]=useState<any>(null);const[error,setError]=useState('');
  useEffect(()=>{
    let alive=true;
    productionDb.getEntitlement().then(async data=>{
      if(!alive)return;
-     if(data?.active){onAllowed();return;}
+     if(data?.active){onAllowed(data.scope?.source==='DIRECT_TRIAL_V1'?data.ends_at:undefined);return;}
      if(data?.mode==='PLATFORM_ADMIN_ACCOUNT'){
        await supabase.auth.signOut();
        window.location.replace('/atr-control');
