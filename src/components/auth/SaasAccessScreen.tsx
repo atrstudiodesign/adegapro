@@ -409,7 +409,7 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
             <button type="button" onClick={navigatePromotion} className="text-amber-300 hover:text-amber-200 transition-colors">Promoção</button>
           </nav>
           <div className="flex items-center gap-2">
-            <div className="hidden xl:block"><PWAInstallButton /></div>
+            <a href="/instalar.html" className="hidden xl:inline-flex text-xs font-bold text-amber-300 hover:text-amber-200">Instalar App</a>
             <button onClick={onDemo} className="hidden md:flex px-4 py-2.5 rounded-xl border border-amber-500/40 text-xs font-black text-amber-300 hover:bg-amber-500/10 items-center gap-2"><PlayCircle size={15}/>Demonstração</button>
             <button onClick={() => navigateView('LOGIN')} className="hidden sm:block px-4 py-2.5 text-xs font-bold text-neutral-300 hover:text-white">Entrar</button>
             <button onClick={() => navigateView('REGISTER')} className="px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-110 text-neutral-950 text-xs font-black shadow-lg shadow-amber-950/30">Comece agora</button>
@@ -489,6 +489,28 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
           </section>)}
 
           {register.operatingCurrency === 'BRL' && <CampaignLandingCTA onOpen={navigatePromotion}/>}
+
+          <section id="instalacao" aria-labelledby="instalacao-title" className="border-y border-white/5 bg-gradient-to-br from-neutral-950 via-neutral-900/60 to-amber-950/20">
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+              <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-7">
+                <div><p className="text-amber-400 text-[10px] font-black uppercase tracking-[.2em]">Seu PDV, onde estiver</p><h2 id="instalacao-title" className="text-3xl sm:text-4xl font-black mt-2">Instale o ADEGA PRO</h2><p className="mt-2 text-sm text-neutral-300">Mesmo login, mesma loja e mesmo plano. Instalação via navegador disponível agora.</p></div>
+                <PWAInstallButton />
+              </div>
+              <div className="grid gap-4 md:grid-cols-2">
+                <article className="rounded-2xl border border-sky-500/25 bg-neutral-900/80 p-5 sm:p-7">
+                  <div className="flex items-center gap-3"><img src="/platform-icons/windows11.svg" alt="" width="36" height="36"/><div><h3 className="text-xl font-black">Windows 10/11</h3><span className="text-emerald-300 text-xs font-bold">App web (PWA) disponível</span></div></div>
+                  <p className="mt-4 text-sm text-neutral-300">Use Chrome ou Edge: instale o sistema pela opção Instalar app no navegador. O instalador EXE/MSI de 64 bits está em homologação interna.</p>
+                  <a href="/instalar.html#windows" className="mt-5 min-h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-neutral-950 font-black text-sm px-5">Instalar no Windows <ArrowRight size={17}/></a>
+                </article>
+                <article className="rounded-2xl border border-emerald-500/25 bg-neutral-900/80 p-5 sm:p-7">
+                  <div className="flex items-center gap-3"><img src="/platform-icons/android.svg" alt="" width="36" height="36"/><div><h3 className="text-xl font-black">Android</h3><span className="text-emerald-300 text-xs font-bold">App web (PWA) disponível</span></div></div>
+                  <p className="mt-4 text-sm text-neutral-300">Abra no Chrome e toque em Instalar app ou Adicionar à tela inicial. O APK e o pacote para Google Play estão em homologação interna.</p>
+                  <a href="/instalar.html#android" className="mt-5 min-h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-black text-sm px-5">Instalar no Android <ArrowRight size={17}/></a>
+                </article>
+              </div>
+              <p className="mt-4 text-xs text-neutral-400">Os instaladores de teste não são distribuídos ao público. A versão web usa a conexão e as permissões da conta; operações no servidor dependem de internet.</p>
+            </div>
+          </section>
 
           <section id="recursos" className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
             <div className="text-center max-w-2xl mx-auto"><div className="text-amber-400 text-[10px] font-black uppercase tracking-[.2em]">Operação completa</div><h2 className="text-3xl sm:text-4xl font-black mt-2">Do balcão ao financeiro.</h2><p className="text-sm text-neutral-500 mt-3">Um único painel para vender, comprar, controlar estoque, acompanhar clientes e decidir com dados.</p></div>

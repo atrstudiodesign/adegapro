@@ -20,7 +20,7 @@ export const PWAInstallButton: React.FC = () => {
         title="Instalar o ADEGA PRO como aplicativo no seu computador ou celular"
       >
         <Download size={14} className="stroke-[2.5]" />
-        <span className="hidden sm:inline">Instalar App</span>
+        <span>Instalar App</span>
       </button>
     );
   }
@@ -68,7 +68,7 @@ export const PWAInstallButton: React.FC = () => {
                 </div>
                 <div className="flex items-start gap-2.5 bg-neutral-950 p-3 rounded-xl border border-neutral-800">
                   <CheckCircle2 size={16} className="text-emerald-400 shrink-0 mt-0.5" />
-                  <span>O PDV passará a abrir em tela cheia e funcionará mesmo sem internet!</span>
+                  <span>O sistema poderá abrir como app. As operações que dependem do servidor continuam sujeitas à conexão.</span>
                 </div>
               </div>
               <button
