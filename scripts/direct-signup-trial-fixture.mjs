@@ -25,7 +25,7 @@ await db.exec(m('20260924004718_p1_physical_inventory_transactional.sql').split(
 await db.exec("alter table public.tenants add column operating_currency text not null default 'BRL';");
 await db.exec("create unique index one_active_license on public.commercial_licenses(tenant_id) where status='ACTIVE'; create unique index one_current_subscription on public.billing_subscriptions(tenant_id) where status in ('ACTIVE','TRIALING','PAST_DUE');");
 await db.exec("grant select,insert,update,delete on public.products to authenticated;");
-await db.exec(m('20261227030500_direct_signup_trial.sql'));
+await db.exec(m('20261227030511_direct_signup_trial.sql'));
 const a='00000000-0000-0000-0000-000000000001',b='00000000-0000-0000-0000-000000000002',c='00000000-0000-0000-0000-000000000003';
 await q("insert into auth.users values($1,'a@example.test',now(),null),($2,'b@example.test',now(),null),($3,'unconfirmed@example.test',null,null)",[a,b,c]);
 async function actor(id){await db.exec('reset role');await q("select set_config('request.jwt.claim.sub',$1,false)",[id]);await db.exec('set role authenticated')}
