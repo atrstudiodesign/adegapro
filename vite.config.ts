@@ -51,7 +51,7 @@ export default defineConfig(() => {
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,woff,woff2}'],
           navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/catalogo(?:$|\/)/],
+          navigateFallbackDenylist: [/^\/(?:catalogo|documentos-legais)(?:$|\/)/],
           cleanupOutdatedCaches: true,
           runtimeCaching: [
             {

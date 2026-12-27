@@ -1,5 +1,6 @@
 {
   "headers": [
+    { "source": "/documentos-legais", "headers": [{"key":"X-Robots-Tag","value":"noindex, nofollow"}] },
     {
       "source": "/recuperar-pin",
       "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow"}]
@@ -122,6 +123,7 @@
     }
   ],
   "rewrites": [
+    { "source": "/documentos-legais", "destination": "/seo-pages/documentos-legais.html" },
     { "source": "/catalogo", "destination": "/seo-pages/catalogo.html" },
     { "source": "/recuperar-pin", "destination": "/seo-pages/recuperar-pin.html" },
     {

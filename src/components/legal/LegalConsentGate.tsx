@@ -53,7 +53,7 @@ export const LegalConsentGate: React.FC<LegalConsentGateProps> = ({ onAccepted }
   }, [onAccepted]);
 
   if (legalOpen) {
-    return <LegalCenter active={legalOpen} onSelect={setLegalOpen} onBack={() => setLegalOpen(null)} />;
+    return <LegalCenter publicAccess active={legalOpen} onSelect={setLegalOpen} onBack={() => setLegalOpen(null)} />;
   }
 
   const allChecked = REQUIRED_LEGAL_ACCEPTANCES.every(d => checks[d.document_key]);
