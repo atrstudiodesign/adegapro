@@ -1,0 +1,57 @@
+const {PGlite}=await import(process.env.PGLITE_MODULE || '@electric-sql/pglite');
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const db=new PGlite();
+const m=n=>readFileSync('supabase/migrations/'+n,'utf8');
+const q=(s,p=[])=>db.query(s,p);
+try{
+await db.exec(`
+create role anon; create role authenticated; create role service_role;
+create schema auth; grant usage on schema auth to authenticated,anon;
+create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,banned_until timestamptz);
+create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+create function auth.jwt() returns jsonb language sql stable as $$select jsonb_build_object('email','fixture@example.test')$$;
+`);
+await db.exec(m('20260923215556_initial_adega_pro_core.sql').replace('create extension if not exists pgcrypto;',''));
+await db.exec(m('20260923233534_legal_documents_and_versioned_acceptance.sql').split('create table if not exists public.legal_acceptances')[0]);
+await db.exec(m('20260924001447_commercial_models_and_legal_v3.sql'));
+await db.exec(m('20260924021744_billing_foundation_and_webhook_ledger.sql'));
+await db.exec(m('20260925005337_platform_control_entities.sql'));
+await db.exec(m('20260930033217_platform_partners_commissions_and_tenant_security_control_v2.sql').split('create table if not exists public.platform_partner_commissions')[0]);
+await db.exec(m('20260924002412_p0_secure_operator_cash_sales_and_indexes.sql').split('create or replace function public.save_operator')[0]);
+await db.exec(m('20260924003146_p0_operator_session_tokens_and_transactional_write_lockdown.sql').split('create or replace function private.require_operator_session')[0]);
+await db.exec(m('20260924021502_production_combos_and_component_stock.sql').split('alter table public.combos enable row level security;')[0]);
+await db.exec(m('20260924004718_p1_physical_inventory_transactional.sql').split('alter table public.inventory_audits enable row level security;')[0]);
+await db.exec("alter table public.tenants add column operating_currency text not null default 'BRL';");
+await db.exec("create unique index one_active_license on public.commercial_licenses(tenant_id) where status='ACTIVE'; create unique index one_current_subscription on public.billing_subscriptions(tenant_id) where status in ('ACTIVE','TRIALING','PAST_DUE');");
+await db.exec("grant select,insert,update,delete on public.products to authenticated;");
+await db.exec(m('20261227030500_direct_signup_trial.sql'));
+const a='00000000-0000-0000-0000-000000000001',b='00000000-0000-0000-0000-000000000002',c='00000000-0000-0000-0000-000000000003';
+await q("insert into auth.users values($1,'a@example.test',now(),null),($2,'b@example.test',now(),null),($3,'unconfirmed@example.test',null,null)",[a,b,c]);
+async function actor(id){await db.exec('reset role');await q("select set_config('request.jwt.claim.sub',$1,false)",[id]);await db.exec('set role authenticated')}
+const onboard=(doc,extra={})=>JSON.stringify({legal_name:'Fixture',trade_name:'Fixture',cnpj:doc,email:'forged@example.test',operating_currency:'BRL',commercial_interest:'MONTHLY',commercial_terms_version:'2026.12.26-v8',commercial_interest_accepted:true,...extra});
+await actor(a);const first=(await q('select public.bootstrap_adega($1::jsonb) as result',[onboard('11111111000111')])).rows[0].result;
+assert.equal(first.created,true);
+const replay=(await q('select public.bootstrap_adega($1::jsonb) as result',[onboard('99999999000199')])).rows[0].result;
+assert.equal(replay.created,false);assert.equal(replay.tenant_id,first.tenant_id);
+assert.equal((await q('select public.get_my_entitlement() as e')).rows[0].e.active,true);
+await db.exec('reset role');
+let state=(await q('select s.amount,s.status,s.cancel_at_period_end,s.metadata,t.cnpj,st.email,(s.trial_end-s.trial_start)=interval \'30 days\' as exact_trial from public.billing_subscriptions s join public.tenants t on t.id=s.tenant_id join public.stores st on st.tenant_id=t.id where t.id=$1',[first.tenant_id])).rows;
+assert.equal(state.length,1);assert.equal(Number(state[0].amount),0);assert.equal(state[0].status,'TRIALING');assert.equal(state[0].cancel_at_period_end,true);assert.equal(state[0].metadata.requested_brl_monthly,29.9);assert.equal(state[0].metadata.requested_loyalty_months,12);assert.equal(state[0].metadata.automatic_charge,false);assert.equal(state[0].email,'a@example.test');assert.equal(state[0].exact_trial,true);assert.equal(state[0].cnpj,'11111111000111');
+await actor(b);await assert.rejects(q('select public.bootstrap_adega($1::jsonb)',[onboard('11.111.111/0001-11')]),/revisão/);
+const second=(await q('select public.bootstrap_adega($1::jsonb) as result',[onboard('',{operating_currency:'EUR'})])).rows[0].result;assert.notEqual(second.tenant_id,first.tenant_id);
+await assert.rejects(q('insert into public.products(tenant_id,name,sku) values($1,\'other\',\'x\')',[first.tenant_id]),/row-level security/);
+await actor(c);await assert.rejects(q('select public.bootstrap_adega($1::jsonb)',[onboard('')]),/confirm your registered/);
+await actor(a);await q('insert into public.products(tenant_id,name,sku) values($1,\'during\',\'trial\')',[first.tenant_id]);
+await db.exec('reset role');
+await q("update private.direct_trial_enrollments set trial_start=now()-interval '31 days',trial_end=now()-interval '1 day' where tenant_id=$1",[first.tenant_id]);
+await q("update public.commercial_licenses set starts_at=now()-interval '31 days',ends_at=now()-interval '1 day' where tenant_id=$1",[first.tenant_id]);
+await actor(a);assert.equal((await q('select public.get_my_entitlement() as e')).rows[0].e.active,false);
+await assert.rejects(q('insert into public.products(tenant_id,name,sku) values($1,\'late\',\'expired\')',[first.tenant_id]),/row-level security/);
+const after=(await q('select public.bootstrap_adega($1::jsonb) as result',[onboard('')])).rows[0].result;assert.equal(after.created,false);assert.equal((await q('select public.get_my_entitlement() as e')).rows[0].e.active,false);
+await actor(b);assert.equal((await q('select public.get_my_entitlement() as e')).rows[0].e.active,true);
+await db.exec('reset role');
+assert.equal((await q("select has_function_privilege('anon','public.bootstrap_adega(jsonb)','EXECUTE') as can")).rows[0].can,false);
+assert.equal((await q("select has_table_privilege('authenticated','private.direct_trial_enrollments','SELECT') as can")).rows[0].can,false);
+console.log('PASS: migration loaded, new tenant, idempotence, amount zero, email from auth, duplicate CNPJ, cross-tenant isolation, other currency no promo, confirmed email, expiry, RLS, no renewal, anon denied');
+}finally{await db.close()}

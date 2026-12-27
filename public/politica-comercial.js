@@ -22,23 +22,23 @@ const referralStates={
 };
 $('#referral-stage').addEventListener('change',event=>{const state=referralStates[event.target.value];$('#referral-result-title').textContent=state[0];$('#referral-result-description').textContent=state[1];});
 let campaignMode='custom';
-function monthlyCost(mode,month){return mode==='custom'?(month<=6?0:74.5):(month===1?74.9:149);}
-function updateMonth(){const month=Number($('#month').value);$('#month-label').textContent='mês '+month;$('#month-value').textContent=format(monthlyCost(campaignMode,month));$('#month-note').textContent=campaignMode==='custom'?(month<=6?'Sem mensalidade. O período está incluído no pagamento único de R$ 349.':'R$ 74,50 por mês, somente se optar por continuar.'):(month===1?'Primeira mensalidade promocional, após confirmação de elegibilidade.':'Mensalidade regular. A campanha mensal não impõe a fidelidade de 12 meses do personalizado.');}
+function monthlyCost(mode,month){return mode==='custom'?(month<=6?0:74.5):29.9;}
+function updateMonth(){const month=Number($('#month').value);$('#month-label').textContent='mês '+month;$('#month-value').textContent=format(monthlyCost(campaignMode,month));$('#month-note').textContent=campaignMode==='custom'?(month<=6?'Sem mensalidade. O período está incluído no pagamento único de R$ 349.':'R$ 74,50 por mês, somente se optar por continuar.'):'Mensalidade promocional durante a fidelidade de 12 meses, após contratação confirmada.';}
 function updateCampaign(mode){
   campaignMode=mode;const custom=mode==='custom';
   $$('[data-campaign]').forEach(item=>{const selected=item.dataset.campaign===mode;item.classList.toggle('active',selected);item.setAttribute('aria-pressed',String(selected));});
-  $('#campaign-kicker').textContent=custom?'PERSONALIZADO · CONTINUIDADE OPCIONAL':'MENSAL PADRÃO · SEM FIDELIDADE PROMOCIONAL';
-  $('#campaign-heading').textContent=custom?'Implantação + assinatura.':'Desconto na primeira mensalidade.';
-  $('#campaign-description').textContent=custom?'Implantação de R$ 349 em pagamento único. As entregas precisam constar do escopo aprovado.':'Primeira mensalidade por R$ 74,90. A segunda e as seguintes custam R$ 149 cada. O desconto é aplicado uma vez.';
-  $('#total-label').textContent=custom?'Total se continuar por 12 meses':'Exemplo de 12 mensalidades';
-  $('#campaign-total').textContent=format(custom?349 + 6 * 74.5:1713.9);
-  $('#total-note').textContent=custom?'Pagamento inicial + 6 mensalidades opcionais, sem extras.':'Exemplo de continuidade; não é compromisso de 12 meses.';
-  const stages=custom?[['IMPLANTAÇÃO','R$ 349','Valor separado da assinatura.'],['MESES 1–6','R$ 0/mês','Incluídos desde a ativação.'],['MESES 7–12','R$ 74,50/mês','Somente se optar por continuar.']]:[['MÊS 1','R$ 74,90','Primeira mensalidade elegível.'],['DO MÊS 2 EM DIANTE','R$ 149/mês','Retorno ao preço regular.']];
+  $('#campaign-kicker').textContent=custom?'PERSONALIZADO · CONTINUIDADE OPCIONAL':'MENSAL PROMOCIONAL · FIDELIDADE 12 MESES';
+  $('#campaign-heading').textContent=custom?'Implantação + assinatura.':'R$ 29,90/mês com fidelidade.';
+  $('#campaign-description').textContent=custom?'Implantação de R$ 349 em pagamento único. As entregas precisam constar do escopo aprovado.':'R$ 29,90 por mês, com fidelidade de 12 meses para novas contratações elegíveis. Preço regular R$ 149/mês. Nenhuma cobrança automática no cadastro.';
+  $('#total-label').textContent=custom?'Total se continuar por 12 meses':'Total de 12 mensalidades';
+  $('#campaign-total').textContent=format(custom?349 + 6 * 74.5:12 * 29.9);
+  $('#total-note').textContent=custom?'Pagamento inicial + 6 mensalidades opcionais, sem extras.':'Referência após contratação de 12 meses, sem serviços extras.';
+  const stages=custom?[['IMPLANTAÇÃO','R$ 349','Valor separado da assinatura.'],['MESES 1–6','R$ 0/mês','Incluídos desde a ativação.'],['MESES 7–12','R$ 74,50/mês','Somente se optar por continuar.']]:[['MESES 1–12','R$ 29,90/mês','Fidelidade de 12 meses após aceite do contrato.'],['APÓS 12 MESES','Conforme contrato','Condições de continuidade confirmadas na contratação.']];
   const timeline=$('#timeline');timeline.replaceChildren();
   stages.forEach(([stage,price,note])=>{const block=document.createElement('div');block.className='timeline-stage';const caption=document.createElement('span');caption.textContent=stage;const amount=document.createElement('strong');const parts=price.split('/');amount.textContent=parts[0];if(parts[1]){const unit=document.createElement('span');unit.textContent='/'+parts[1];amount.append(unit);}const body=document.createElement('p');body.textContent=note;block.append(caption,amount,body);timeline.append(block);});
   timeline.style.gridTemplateColumns=custom?'':'repeat(2,minmax(0,1fr))';
-  $('#calculation').textContent=custom?'Se continuar: R$ 349 + (6 × R$ 74,50) = R$ 796,00.':'Se você permanecer por 12 mensalidades: R$ 74,90 + (11 × R$ 149) = R$ 1.713,90.';
-  $('#campaign-cta').href=wa(custom?'Quero consultar a disponibilidade da campanha personalizada do Adega Pro de R$ 349.':'Quero consultar a disponibilidade da campanha mensal do Adega Pro de R$ 74,90 na primeira mensalidade.');
+  $('#calculation').textContent=custom?'Se continuar: R$ 349 + (6 × R$ 74,50) = R$ 796,00.':'12 × R$ 29,90 = R$ 358,80.';
+  $('#campaign-cta').href=wa(custom?'Quero consultar a disponibilidade da campanha personalizada do Adega Pro de R$ 349.':'Quero consultar a oferta Adega Pro de R$ 29,90/mês com fidelidade de 12 meses.');
   updateMonth();
 }
 $$('[data-campaign]').forEach(button=>button.addEventListener('click',()=>updateCampaign(button.dataset.campaign)));
