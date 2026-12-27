@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { db } from '../../services/db';
 import { productionDb } from '../../services/productionDb';
 import type { AppMode } from '../../services/appMode';
+import { CommercialDocumentsPanel } from './CommercialDocumentsPanel';
 import { compressProductImage } from '../../utils/imageCompression';
 import { adegaAlert, adegaConfirm } from '../ui/AdegaDialog';
 import { Product, Category, Supplier } from '../../types';
@@ -38,6 +39,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ appMode = 'DEMO' }) 
   const [categories, setCategories] = useState<Category[]>(appMode === 'DEMO' ? db.getCategories() : []);
   const [suppliers, setSuppliers] = useState<Supplier[]>(appMode === 'DEMO' ? db.getSuppliers() : []);
   const [loadError, setLoadError] = useState('');
+  const [documentStore, setDocumentStore] = useState('');
 
   const [search, setSearch] = useState('');
   const [selectedCat, setSelectedCat] = useState<string>('ALL');
@@ -55,14 +57,15 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ appMode = 'DEMO' }) 
 
   const refreshProducts = async () => {
     setLoadError('');
+    setDocumentStore('');
     try {
       if (appMode === 'PRODUCTION') {
-        const [p, cats, supps] = await Promise.all([
-          productionDb.getProducts(), productionDb.getCategories(), productionDb.getSuppliers()
+        const [p, cats, supps, store] = await Promise.all([
+          productionDb.getProducts(), productionDb.getCategories(), productionDb.getSuppliers(), productionDb.getStore().catch(()=>null)
         ]);
-        setProducts(p); setCategories(cats); setSuppliers(supps);
+        setProducts(p); setCategories(cats); setSuppliers(supps); setDocumentStore(store?.tradeName || store?.name || '');
       } else {
-        setProducts(db.getProducts()); setCategories(db.getCategories()); setSuppliers(db.getSuppliers());
+        setProducts(db.getProducts()); setCategories(db.getCategories()); setSuppliers(db.getSuppliers()); setDocumentStore('Demonstração · '+(db.getStore().tradeName || db.getStore().name));
       }
     } catch (err:any) {
       setLoadError(err?.message || 'Falha ao carregar catálogo.');
@@ -271,6 +274,8 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ appMode = 'DEMO' }) 
           <span>{feedback}</span>
         </div>
       )}
+
+      <CommercialDocumentsPanel products={products} storeName={documentStore} disabled={Boolean(loadError)||!documentStore} />
 
       {/* Filter and Search Bar */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
