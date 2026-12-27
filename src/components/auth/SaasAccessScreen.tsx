@@ -891,9 +891,10 @@ export const SaasAccessScreen: React.FC<SaasAccessScreenProps> = ({ onDemo, onAu
           )}
           <section aria-label="Plataformas disponíveis" className="flex flex-wrap items-center justify-center gap-x-7 gap-y-4 pb-8 mb-8 border-b border-white/10 text-xs text-neutral-300">
               <span className="flex items-center gap-2"><img src="/platform-icons/chrome.svg" alt="" width="22" height="22"/>Versão navegador</span>
-              <span className="flex items-center gap-2"><img src="/platform-icons/windows11.svg" alt="" width="22" height="22"/>Windows</span>
+              <span className="flex items-center gap-2"><img src="/platform-icons/windows11.svg" alt="" width="22" height="22"/>Windows 10/11 (PWA ou instalador em homologação)</span>
               <span className="flex items-center gap-2"><img src="/platform-icons/apple.svg" alt="" width="22" height="22" className="brightness-0 invert"/>Em breve: iOS</span>
-              <span className="flex items-center gap-2"><img src="/platform-icons/android.svg" alt="" width="22" height="22"/>Em breve: Android</span>
+              <span className="flex items-center gap-2"><img src="/platform-icons/android.svg" alt="" width="22" height="22"/>Android (PWA disponível; APK em homologação)</span>
+              <a href="/instalar.html" className="text-amber-300 underline">Como instalar o ADEGA PRO</a>
             </section>
             <div className="grid md:grid-cols-4 gap-8">
             <div className="md:col-span-1"><img src="/adega-pro-brand.svg" alt="ADEGA PRO" className="h-12 w-auto"/><p className="text-xs text-neutral-500 mt-3 leading-relaxed">Gestão profissional para adegas, conveniências e operações de bebidas.</p></div>
